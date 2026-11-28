@@ -1744,7 +1744,7 @@ const act=()=>{hide();arm()};
     closeMenu();
     tplMenu=mk("div");tplMenu.id="tplMenu";
     tplMenu.innerHTML='<button type="button" data-v="0"'+(on?'':' class="on"')+'><span>'+L("قالب پیش‌فرض","Default template","قاڵبی بنەڕەت")+'</span><span class="ck">✓</span></button>'
-      +'<button type="button" data-v="1"'+(on?' class="on"':'')+'><span>🪑⚒️ '+L("قالب جدید","New template","قاڵبی نوێ")+'</span><span class="ck">✓</span></button>';
+      +'<button type="button" data-v="1"'+(on?' class="on"':'')+'><span>🪑 '+L("(هنوز رنگش خشک نشده!)","(wet paint, don't sit yet!)","(ڕەنگەکەی هێشتا وشک نەبووە!)")+'</span><span class="ck">✓</span></button>';
     un.appendChild(tplMenu);un.classList.add("open");un.setAttribute("aria-expanded","true");
     tplMenu.onclick=function(e){
       e.stopPropagation();var b=e.target.closest("button[data-v]");if(!b)return;
