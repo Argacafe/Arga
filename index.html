@@ -251,6 +251,7 @@ html[dir=ltr] .info>[data-close]{float:right!important}
 .tile .np{display:block;font-size:10.5px;font-weight:800;margin-top:1px;opacity:.95;white-space:nowrap}
 nav.bottom{border-top:0;padding-top:10px;background:var(--navbg);backdrop-filter:blur(14px)}
 nav.bottom button svg{width:27px;height:27px;stroke-width:1.9}
+.nav-pv{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 1px);margin-left:-6px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid var(--accent,#d4a017);opacity:0;pointer-events:none;z-index:31}
 nav.bottom button.on svg{stroke-width:2.6;fill:currentColor}
 .navav{width:27px;height:27px;border-radius:50%;display:block;border:1.5px solid transparent}
 nav.bottom button.on .navav{border-color:var(--fg)}
@@ -1870,6 +1871,29 @@ const act=()=>{hide();arm()};
       });
     },fail);
   });
+})();
+</script>
+<script>
+(function(){
+  var nav=document.querySelector("nav.bottom");if(!nav)return;
+  var pv=document.createElement("i");pv.className="nav-pv";document.body.appendChild(pv);
+  var run=null,rp=null;
+  function seesaw(btn){
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var nr=nav.getBoundingClientRect(),br=btn.getBoundingClientRect();
+    var dir=((br.left+br.width/2)-(nr.left+nr.width/2))/(nr.width/2);
+    var mid=Math.abs(dir)<.18,base="translateX(50%) perspective(700px) ";
+    var z=mid?0:Math.max(-1,Math.min(1,dir))*5.5,y=mid?0:-Math.max(-1,Math.min(1,dir))*14,x=mid?11:0;
+    function tf(k){return base+"rotateX("+(x*k)+"deg) rotateZ("+(z*k)+"deg) rotateY("+(y*k)+"deg)"}
+    if(run)run.cancel();if(rp)rp.cancel();
+    run=nav.animate([
+      {transform:tf(0),offset:0},{transform:tf(1),offset:.22},{transform:tf(-.42),offset:.48},
+      {transform:tf(.17),offset:.68},{transform:tf(-.06),offset:.84},{transform:tf(0),offset:1}
+    ],{duration:760,easing:"ease-in-out"});
+    rp=pv.animate([{opacity:0},{opacity:.95,offset:.12},{opacity:.95,offset:.8},{opacity:0}],{duration:760});
+    btn.animate([{transform:"scale(1)"},{transform:"scale(1.28)",offset:.25},{transform:"scale(.94)",offset:.55},{transform:"scale(1)"}],{duration:520,easing:"ease-out"});
+  }
+  nav.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-nav]");if(b)seesaw(b)});
 })();
 </script>
 </body>
