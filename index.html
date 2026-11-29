@@ -80,6 +80,9 @@ body.tpl-table #stories,body.tpl-table .tabs,body.tpl-table #searchBox,body.tpl-
 #tbHome .tb-lb{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:max-content;box-sizing:border-box;max-width:84%;padding:1px 7px;border-radius:9px;background:rgba(20,12,6,.8);color:#fff;font-size:11px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tbHome .tb-bar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:26px 14px 12px;background:linear-gradient(#0000,#000c 55%)}
 #tbHome.nolb .tb-lb{display:none}
+#tbHome .tb-pl{position:relative}
+#tbHome .tb-sw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;border-radius:inherit}
+#tbHome .tb-sw img{will-change:transform}
 #tbHome .tb-bar{pointer-events:none}
 #tbHome .tb-sum,#tbHome .tb-clear{pointer-events:auto}
 #tbHome .tb-sum{font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
@@ -1659,6 +1662,44 @@ const act=()=>{hide();arm()};
     q(".tb-clear").style.visibility=n?"visible":"hidden";
     q(".tb-clear").textContent=L("خالی کردن میز","Clear table","مێز چۆڵ بکە");
   }
+  var TBLIQ={
+    "images/latte-swan.jpg":{x:40,y:32,rx:21,ry:10,k:"c"},"images/syrup-latte-swan.jpg":{x:40,y:32,rx:21,ry:10,k:"c"},
+    "images/latte-cup.jpg":{x:40,y:33,rx:21,ry:10,k:"c"},"images/mocha-cup.jpg":{x:40,y:33,rx:21,ry:10,k:"c"},"images/americano-cup.jpg":{x:40,y:33,rx:21,ry:10,k:"c"},
+    "images/story-hot-new.jpg":{x:47,y:29,rx:38,ry:18,k:"c"},"images/white-cup.jpg":{x:47,y:29,rx:38,ry:18,k:"c"},
+    "images/ice-latte.jpg":{x:50,y:48,rx:22,ry:34,k:"g"},"images/ice-syrup-trio.jpg":{x:50,y:52,rx:24,ry:32,k:"g"},
+    "images/ice-mocha-new.jpg":{x:50,y:64,rx:17,ry:27,k:"g"},"images/tonic-americano.jpg":{x:50,y:52,rx:23,ry:28,k:"g"},
+    "images/shake-chocolate.jpg":{x:50,y:52,rx:18,ry:27,k:"g"},"images/frappuccino-photo.jpg":{x:50,y:65,rx:23,ry:20,k:"g"},
+    "images/mojito-photo.jpg":{x:50,y:55,rx:19,ry:31,k:"g"},"images/tea.jpg":{x:62,y:50,rx:12,ry:25,k:"g"}
+  },TBLIQC={x:35.5,y:26.5,rx:25,ry:12,k:"c",ox:37.4,oy:19},TBLIQG={x:50,y:52,rx:20,ry:30,k:"g"},tbRip=null;
+  function ripple(){
+    if(tbRip)return tbRip;
+    var ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+    svg.setAttribute("width","0");svg.setAttribute("height","0");svg.setAttribute("aria-hidden","true");svg.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
+    svg.innerHTML='<filter id="tbRip" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence id="tbRipT" type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="1" seed="4" result="n"/><feDisplacementMap id="tbRipD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    document.body.appendChild(svg);
+    tbRip={t:svg.querySelector("#tbRipT"),d:svg.querySelector("#tbRipD")};return tbRip;
+  }
+  function slosh(e,it){
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var pl=e.querySelector(".tb-pl"),base=pl&&pl.querySelector("img");if(!base)return;
+    var i=it.item,cfg=TBPIC[i.n]?TBLIQC:(TBLIQ[i.img]||TBLIQG);
+    var ox=cfg.ox!=null?cfg.ox:cfg.x,oy=cfg.oy!=null?cfg.oy:cfg.y,cup=cfg.k==="c",d=it.circ.r*2;
+    var w=mk("div","tb-sw"),ov=base.cloneNode(false);
+    var m="radial-gradient(ellipse "+cfg.rx+"% "+cfg.ry+"% at "+cfg.x+"% "+cfg.y+"%,#000 55%,transparent 100%)";
+    w.style.webkitMaskImage=m;w.style.maskImage=m;
+    ov.style.transformOrigin=ox+"% "+oy+"%";ov.style.filter="url(#tbRip)";
+    w.appendChild(ov);pl.appendChild(w);
+    var F=ripple(),T=2100,amp=cup?15:9,rip=Math.max(4,d*(cup?.085:.07)),t0=performance.now();
+    (function step(now){
+      var u=(now-t0)/T;
+      if(u>=1||!e.isConnected){w.remove();F.d.setAttribute("scale","0");return}
+      var env=Math.exp(-3.1*u),ph=Math.PI*2*(cup?2.6:2.1)*u;
+      ov.style.transform="translate("+(Math.sin(ph+1.57)*env*(cup?3:4))+"%,"+(Math.sin(ph*1.3)*env*(cup?1.6:1.2))+"%) rotate("+(Math.sin(ph)*env*amp)+"deg) scale("+(1+Math.sin(ph*1.7)*env*.05)+")";
+      F.d.setAttribute("scale",String(rip*env*(.6+.4*Math.sin(ph*2.2))));
+      F.t.setAttribute("baseFrequency",(0.012+0.006*Math.sin(ph*1.4))+" "+(0.03+0.012*Math.cos(ph)));
+      requestAnimationFrame(step);
+    })(t0);
+  }
   function add(i,from){
     var c=tbPick(geo,placed.map(function(p){return p.circ}));
     if(!c){msg(L("میز پر شد","The table is full","مێزەکە پڕە"));return}
@@ -1678,6 +1719,7 @@ const act=()=>{hide();arm()};
     else e.querySelector(".tb-pl").animate([{boxShadow:"0 30px 28px rgba(0,0,0,.28)"},{boxShadow:"0 6px 8px rgba(0,0,0,.55)"}],{duration:820,easing:"ease-in"});
     a.onfinish=function(){
       e.style.zIndex=Math.round(c.y);
+      slosh(e,it);
       e.animate([
         {transform:"rotate("+R+"deg)"},{transform:"translateY(-18px) rotate("+R+"deg)",offset:.3},
         {transform:"rotate("+R+"deg)",offset:.6},{transform:"translateY(-6px) rotate("+R+"deg)",offset:.8},{transform:"rotate("+R+"deg)"}
