@@ -443,6 +443,7 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       </div>
       <label class="tg2"><span>متن «Made By AI: An Idiot» پایین صفحه</span><input type="checkbox" id="swFoot"></label>
       <label class="tg2"><span>افکت مخفی (نگه داشتن دکمه‌ی قلب پایین)</span><input type="checkbox" id="swEgg"></label>
+      <label class="tg2"><span>Seesaw Tilt</span><input type="checkbox" id="swSeesaw"></label>
       <p class="mut" style="margin:10px 0 4px">در صورت خرید لایسنس</p>
       <button type="button" class="lic" id="licLine" tabindex="-1"></button>
     </div>
@@ -527,7 +528,7 @@ const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 
 let TOKEN="";try{TOKEN=localStorage.getItem("arga_admin_token")||""}catch(e){}
 let SRC="",SW="",HEAD="";
-let CATS=[],GALLERY=[],INFO={},ORIG={},EXTRA_LOCAL={},EXTRA_STORY={},SITE={font:0,accent:"#b87333",foot:1,egg:1,en:1,ku:1,fx:0,lock:1,lockImg:"images/lock.jpg",lockEmoji:"😏",ic:0,mir:1,sud:1,txt:{},lic:"Sara"},PUB="",PUBID=0;
+let CATS=[],GALLERY=[],INFO={},ORIG={},EXTRA_LOCAL={},EXTRA_STORY={},SITE={font:0,accent:"#b87333",foot:1,egg:1,seesaw:1,en:1,ku:1,fx:0,lock:1,lockImg:"images/lock.jpg",lockEmoji:"😏",ic:0,mir:1,sud:1,txt:{},lic:"Sara"},PUB="",PUBID=0;
 let PENDING={},LOGOVER=0;
 let BASE="",photoTarget=null,storyTarget=null;
 
@@ -551,7 +552,7 @@ function parse(src){
   const menu=new Function("return "+m[1])(),local=new Function("return "+l[1])();
   const st=src.match(/const STORY=(\{[\s\S]*?\n\});/),si=src.match(/const SITE=(\{.*\});/);
   const STORY=st?new Function("return "+st[1])():{};
-  SITE=Object.assign({font:0,accent:"#b87333",foot:1,egg:1,en:1,ku:1,fx:0,lock:1,lockImg:"images/lock.jpg",lockEmoji:"😏",ic:0,mir:1,sud:1,txt:{},lic:"Sara"},si?JSON.parse(si[1]):{});
+  SITE=Object.assign({font:0,accent:"#b87333",foot:1,egg:1,seesaw:1,en:1,ku:1,fx:0,lock:1,lockImg:"images/lock.jpg",lockEmoji:"😏",ic:0,mir:1,sud:1,txt:{},lic:"Sara"},si?JSON.parse(si[1]):{});
   GALLERY=new Function("return "+g[1])();
   INFO=new Function("return "+n[1])();
   const names=new Set();
@@ -685,7 +686,7 @@ function renderInfo(){renderTxt();renderNfTx();renderOrd();
   $("#swFoot").checked=SITE.foot!==0;$("#swEn").checked=SITE.en!==0;$("#swFx").checked=SITE.fx===1;$("#swLock").checked=SITE.lock!==0;$("#swMir").checked=SITE.mir!==0;$("#swSud").checked=SITE.sud!==0;$("#swHs").checked=SITE.hs!==0;$("#swNf").checked=SITE.nf!==0;$("#nfOpts").style.display=SITE.nf!==0?"":"none";$("#nfApi").value=SITE.nfApi||"";$("#swDg").checked=SITE.dg!==0;$("#dgOpts").style.display=SITE.dg!==0?"":"none";$("#dgUrl").value=SITE.dgUrl||"";$("#swHint").checked=SITE.hint!==0;$("#hintOpts").style.display=SITE.hint!==0?"flex":"none";$("#hintSec").value=SITE.hintSec||25;document.querySelectorAll("#icPick [data-ic]").forEach(b=>{const on=(+b.dataset.ic)===(SITE.ic===1?1:0);b.style.outline=on?"2px solid var(--acc)":"none";b.style.outlineOffset="1px"});
   $("#lockOpts").style.display=SITE.lock!==0?"flex":"none";
   $("#lockPrev").style.display=SITE.lockImg?"":"none";if(SITE.lockImg)$("#lockPrev").src=src_(SITE.lockImg);
-  $("#lockEmoji").value=SITE.lockEmoji||"";$("#lockEmoji").style.display=SITE.lockImg?"none":"";$("#lockDel").style.display=SITE.lockImg?"":"none";$("#swKu").checked=SITE.ku!==0;document.body.classList.toggle("noEn",SITE.en===0);document.body.classList.toggle("noKu",SITE.ku===0);$("#swEgg").checked=SITE.egg!==0;renderTb();
+  $("#lockEmoji").value=SITE.lockEmoji||"";$("#lockEmoji").style.display=SITE.lockImg?"none":"";$("#lockDel").style.display=SITE.lockImg?"":"none";$("#swKu").checked=SITE.ku!==0;document.body.classList.toggle("noEn",SITE.en===0);document.body.classList.toggle("noKu",SITE.ku===0);$("#swEgg").checked=SITE.egg!==0;$("#swSeesaw").checked=SITE.seesaw!==0;renderTb();
   $("#licLine").textContent="✓ کاربر : "+(SITE.lic||"Sara")+" مجاز است";
   $("#fontPick").innerHTML=FONTS.map((f,k)=>'<button data-font="'+k+'" class="'+(SITE.font===k?"on":"")+'" style="font-family:\''+f+'\',Vazirmatn,sans-serif">کافه آرگا</button>').join("");
   $("#accPick").innerHTML=ACCS.map(a=>'<button data-acc="'+a+'" class="'+(SITE.accent.toLowerCase()===a?"on":"")+'" style="background:'+a+'" aria-label="رنگ"></button>').join("");
@@ -1086,6 +1087,7 @@ $("#swEn").onchange=e=>{SITE.en=e.target.checked?1:0;bar();renderInfo();render()
 $("#swKu").onchange=e=>{SITE.ku=e.target.checked?1:0;bar();renderInfo();render()};
 $("#swFoot").onchange=e=>{SITE.foot=e.target.checked?1:0;bar()};
 $("#swEgg").onchange=e=>{SITE.egg=e.target.checked?1:0;bar()};
+$("#swSeesaw").onchange=e=>{SITE.seesaw=e.target.checked?1:0;bar()};
 function tbS(){if(!SITE.tb)SITE.tb={};return SITE.tb}
 var DEFZ=[[.592,.663,1,.864]];
 function zonesOf(t){return t&&t.zones!=null?t.zones:(t&&t.bg?[]:DEFZ)}

@@ -1879,6 +1879,7 @@ const act=()=>{hide();arm()};
   var pv=document.createElement("i");pv.className="nav-pv";document.body.appendChild(pv);
   var run=null,rp=null;
   function seesaw(btn){
+    if(SITE.seesaw===0)return;
     if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     var nr=nav.getBoundingClientRect(),br=btn.getBoundingClientRect();
     var dir=((br.left+br.width/2)-(nr.left+nr.width/2))/(nr.width/2);
