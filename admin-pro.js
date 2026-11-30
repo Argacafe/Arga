@@ -249,5 +249,95 @@ var _bar=bar;bar=function(){_bar.apply(this,arguments);if(!lock){clearTimeout(tm
 var _render=render;render=function(){_render.apply(this,arguments);applyFilter()};
 var _ri=renderInfo;renderInfo=function(){_ri.apply(this,arguments);buildCards();fillCards()};
 var _load=load;load=async function(){var r=await _load.apply(this,arguments);BASEL=snap();H=[BASEL];HI=0;topBar();buildFilters();buildCards();fillCards();upd();return r};
-window.argaPro={diffs:diffs,snap:snap,undo:undo,redo:redo,push:push,hist:function(){return {n:H.length,i:HI}},health:health,showDiff:showDiff,csvOut:csvOut,parseCsv:parseCsv};
+
+/* ---------- Google login (Firebase Auth + Firestore REST) ---------- */
+var FB={key:"AIzaSyB_5KbCWfAyHeT-MPXQsjuTPgUBf-bMAuI",proj:"arga-cafe",cid:"156854287334-9fthdufe3gv310h2mpeh0a64slacv4pa.apps.googleusercontent.com"};
+var FS="https://firestore.googleapis.com/v1/projects/"+FB.proj+"/databases/(default)/documents/";
+var ROLE="owner",BLOCK={editor:["info"],staff:["info","gal"]};
+var ROLEN={owner:"مدیر کامل",editor:"ویراستار (منو و گالری)",staff:"کارمند (فقط قیمت و موجودی)"};
+function gsiLoad(){return new Promise(function(res){if(window.google&&google.accounts&&google.accounts.oauth2)return res(true);var s=el("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.onload=function(){res(true)};s.onerror=function(){res(false)};D.head.appendChild(s)})}
+async function googleAuth(){
+  if(!(await gsiLoad()))throw new Error("اسکریپت گوگل بارگذاری نشد. اینترنت یا فیلتر رو چک کن.");
+  var at=await new Promise(function(ok,no){google.accounts.oauth2.initTokenClient({client_id:FB.cid,scope:"openid email profile",callback:function(r){r&&r.access_token?ok(r.access_token):no(new Error("ورود انجام نشد."))},error_callback:function(){no(new Error("ورود لغو شد."))}}).requestAccessToken({prompt:"select_account"})});
+  var r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key="+FB.key,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({postBody:"access_token="+at+"&providerId=google.com",requestUri:location.origin,returnSecureToken:true})});
+  var j=await r.json().catch(function(){return{}});
+  if(!r.ok||!j.idToken)throw new Error("ورود گوگل تأیید نشد"+(j.error&&j.error.message?" ("+j.error.message+")":"")+".");
+  return {idToken:j.idToken,email:String(j.email||"").toLowerCase()};
+}
+function fsStr(v){return {stringValue:String(v)}}
+function fsArr(a){return {arrayValue:{values:a.map(fsStr)}}}
+function fsMap(o){var f={};Object.keys(o).forEach(function(k){f[k]=fsStr(o[k])});return {mapValue:{fields:f}}}
+async function fsGet(path,idt){
+  var r=await fetch(FS+path,{headers:{authorization:"Bearer "+idt}});
+  if(r.status===404)return null;
+  if(!r.ok){var e=new Error(r.status===403?"دسترسی به پایگاه داده رد شد. قوانین Firestore یا فهرست مدیرها درست تنظیم نشده.":"خطای پایگاه داده ("+r.status+")");e.status=r.status;throw e}
+  return (await r.json()).fields||{};
+}
+async function fsPut(path,fields,idt){
+  var r=await fetch(FS+path,{method:"PATCH",headers:{authorization:"Bearer "+idt,"content-type":"application/json"},body:JSON.stringify({fields:fields})});
+  if(!r.ok){var t=await r.text();throw new Error(r.status===403?"اجازه‌ی نوشتن نداری. ایمیل مالک توی قوانین Firestore با ایمیل واردشده یکی نیست.":"ذخیره نشد ("+r.status+") "+t.slice(0,120))}
+}
+function applyRole(r){
+  ROLE=r;D.body.classList.remove("r-editor","r-staff");if(r!=="owner")D.body.classList.add("r-"+r);
+  var b=D.getElementById("roleBadge");if(!b){b=el("span","mut");b.id="roleBadge";b.style.cssText="font-size:12px;margin-inline:8px";var h=$("header .sp");if(h)h.parentNode.insertBefore(b,h)}
+  b.textContent=r==="owner"?"":ROLEN[r]||r;
+}
+(function(){var s=el("style");s.textContent="body.r-editor #tabInfo,body.r-staff #tabInfo,body.r-staff #tabGal{display:none!important}body.r-staff [data-add],body.r-staff [data-del],body.r-staff [data-up],body.r-staff [data-down],body.r-staff [data-dup],body.r-staff [data-photo],body.r-staff [data-rmphoto],body.r-staff [data-cup],body.r-staff [data-cdown],body.r-staff [data-cdel],body.r-staff #addCat{display:none!important}";D.head.appendChild(s)})();
+var _tab=tab;tab=function(k){if(BLOCK[ROLE]&&BLOCK[ROLE].indexOf(k)>-1)return;return _tab.apply(this,arguments)};
+async function googleLogin(){
+  var gE=$("#gErr"),btn=$("#goG");gE.textContent="";btn.disabled=true;btn.textContent="در حال ورود...";
+  try{
+    var a=await googleAuth(),u=await fsGet("admin/users",a.idToken);
+    if(!u)throw new Error("هنوز دسترسی مدیران راه‌اندازی نشده. اول با لایسنس وارد شو و از تنظیمات، «دسترسی مدیران» رو ذخیره کن.");
+    var list=((u.list&&u.list.arrayValue&&u.list.arrayValue.values)||[]).map(function(v){return String(v.stringValue||"").toLowerCase()});
+    if(list.indexOf(a.email)<0)throw new Error("ایمیل "+a.email+" توی فهرست مدیرها نیست.");
+    var rf=(u.roles&&u.roles.mapValue&&u.roles.mapValue.fields)||{},role=(rf[a.email]&&rf[a.email].stringValue)||"staff";if(!ROLEN[role])role="staff";
+    var c=await fsGet("admin/config",a.idToken),tk=c&&c.token&&c.token.stringValue;
+    if(!tk)throw new Error("توکن مخزن ذخیره نشده. مالک باید از تنظیمات ذخیره‌اش کنه.");
+    TOKEN=tk;applyRole(role);
+    try{await load()}catch(e){TOKEN="";applyRole("owner");throw new Error(e.status===401?"توکن ذخیره‌شده منقضی شده. مالک باید توکن جدید ذخیره کنه.":e.message)}
+  }catch(e){gE.textContent=e.message||"ورود انجام نشد."}
+  finally{btn.disabled=false;btn.textContent="ورود با گوگل"}
+}
+var gb=$("#goG");if(gb)gb.onclick=googleLogin;
+
+/* owner setup card */
+function rulesText(owner){return "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /admin/{doc} {\n      allow read: if request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() in get(/databases/$(database)/documents/admin/users).data.list;\n      allow write: if request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email.lower() == '"+owner+"';\n    }\n  }\n}\n"}
+function buildGwCard(){
+  if($("#gwCard")||!$("#proCards"))return;
+  var c=el("div","card");c.id="gwCard";
+  c.innerHTML='<h2>دسترسی مدیران (ورود با گوگل)</h2>'+
+   '<p class="mut" style="margin:0 0 8px;font-size:12px">با این بخش، چند نفر می‌تونن بدون داشتن توکن گیت‌هاب، فقط با ایمیل گوگلشون وارد پنل بشن. توکن توی پایگاه داده‌ی Firebase ذخیره می‌شه و فقط ایمیل‌های توی فهرست می‌تونن بخوننش.</p>'+
+   '<div class="lbl">ایمیل مالک (گوگل)</div><input id="gwOwner" type="email" dir="ltr" placeholder="you@gmail.com">'+
+   '<div class="lbl" style="margin-top:8px">مدیرها، هر خط: ایمیل و نقش (owner، editor یا staff)</div><textarea id="gwList" rows="4" dir="ltr" placeholder="ali@gmail.com editor\nsara@gmail.com staff" style="width:100%"></textarea>'+
+   '<p class="mut" style="margin:4px 0 8px;font-size:12px">owner: همه‌چیز · editor: منو و گالری · staff: فقط قیمت و موجودی. محدودیت نقش‌ها فقط توی ظاهر پنل اعمال می‌شه. چون همه با یک توکن مخزن کار می‌کنن، به کسی که واقعاً نمی‌خوای تغییر بده، دسترسی نده.</p>'+
+   '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn sec sm" id="gwRules">قوانین Firestore و راهنما</button><button type="button" class="btn sm" id="gwSave">ذخیره‌ی دسترسی‌ها و توکن</button><button type="button" class="btn bad sm" id="gwDel">حذف توکن ذخیره‌شده</button></div><p id="gwMsg" class="mut" style="margin:8px 0 0;font-size:12px"></p>';
+  $("#proCards").appendChild(c);
+  var owner=function(){return($("#gwOwner").value||"").trim().toLowerCase()};
+  $("#gwRules").onclick=function(){
+    var o=owner();if(!/^[^@\s]+@[^@\s]+$/.test(o)){$("#gwMsg").textContent="اول ایمیل مالک رو بنویس.";return}
+    var m=modal("راه‌اندازی Firestore",'<ol style="padding-inline-start:18px;line-height:1.9"><li>توی کنسول Firebase، پروژه‌ی <b>arga-cafe</b>، بخش <b>Firestore Database</b>، «Create database» (حالت production) رو بزن.</li><li>تب <b>Rules</b> رو باز کن، همه‌ی متن رو پاک کن، این قوانین رو بچسبون و <b>Publish</b> بزن.</li><li>برگرد اینجا و «ذخیره‌ی دسترسی‌ها و توکن» رو بزن (با همون ایمیل مالک وارد می‌شی).</li></ol><textarea readonly rows="14" dir="ltr" style="width:100%;font-family:monospace;font-size:12px" id="gwRT"></textarea><div style="margin-top:8px"><button type="button" class="btn sm" id="gwCopy">کپی قوانین</button></div>');
+    m.box.querySelector("#gwRT").value=rulesText(o);m.box.querySelector("#gwCopy").onclick=function(){var t=m.box.querySelector("#gwRT");t.select();try{navigator.clipboard.writeText(t.value)}catch(e){D.execCommand("copy")}toast("کپی شد.")};
+  };
+  $("#gwSave").onclick=async function(){
+    var o=owner(),msg=$("#gwMsg");if(!/^[^@\s]+@[^@\s]+$/.test(o)){msg.textContent="ایمیل مالک معتبر نیست.";return}
+    var list=[o],roles={};roles[o]="owner";
+    ($("#gwList").value||"").split("\n").forEach(function(l){var p=l.trim().split(/\s+/);if(p[0]&&/@/.test(p[0])){var e=p[0].toLowerCase(),r=(p[1]||"staff").toLowerCase();if(!ROLEN[r])r="staff";if(e!==o){list.push(e);roles[e]=r}}});
+    if(!(await ask("توکن فعلی مخزن برای "+F(list.length)+" ایمیل قابل دسترس می‌شه. ادامه بدی؟")))return;
+    msg.textContent="در حال ورود با گوگل...";
+    try{
+      var a=await googleAuth();if(a.email!==o)throw new Error("با ایمیل "+a.email+" وارد شدی ولی ایمیل مالک "+o+" نوشته شده.");
+      await fsPut("admin/users",{list:fsArr(list),roles:fsMap(roles)},a.idToken);
+      await fsPut("admin/config",{token:fsStr(TOKEN)},a.idToken);
+      msg.textContent="ذخیره شد. حالا این ایمیل‌ها می‌تونن با «ورود با گوگل» وارد بشن.";toast("دسترسی مدیران ذخیره شد.","ok");
+    }catch(e){msg.textContent=e.message}
+  };
+  $("#gwDel").onclick=async function(){
+    var o=owner(),msg=$("#gwMsg");if(!/^[^@\s]+@[^@\s]+$/.test(o)){msg.textContent="ایمیل مالک رو بنویس.";return}
+    if(!(await ask("توکن ذخیره‌شده پاک شود؟ از این به بعد ورود با گوگل کار نمی‌کنه.")))return;
+    try{var a=await googleAuth();if(a.email!==o)throw new Error("ایمیل مالک اشتباهه.");var r=await fetch(FS+"admin/config",{method:"DELETE",headers:{authorization:"Bearer "+a.idToken}});msg.textContent=r.ok?"توکن ذخیره‌شده حذف شد.":"حذف نشد ("+r.status+")"}catch(e){msg.textContent=e.message}
+  };
+}
+var _fc=fillCards;fillCards=function(){_fc.apply(this,arguments);if(ROLE==="owner")buildGwCard()};
+window.argaPro={googleLogin:googleLogin,applyRole:applyRole,role:function(){return ROLE},rulesText:rulesText,diffs:diffs,snap:snap,undo:undo,redo:redo,push:push,hist:function(){return {n:H.length,i:HI}},health:health,showDiff:showDiff,csvOut:csvOut,parseCsv:parseCsv};
 })();

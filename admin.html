@@ -313,6 +313,8 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
     <input id="tok" type="password" dir="ltr" autocomplete="off">
     <p id="err"></p>
     <button id="go" class="btn" style="width:100%">ورود</button>
+    <button id="goG" class="btn sec" type="button" style="width:100%;margin-top:8px">ورود با گوگل</button>
+    <p id="gErr" class="mut" style="margin:8px 0 0;font-size:12px"></p>
   </div>
 </section>
 
@@ -1476,6 +1478,6 @@ if(TOKEN)load().catch(e=>{
 else showLogin();
 </script>
 <script src="qr.js"></script>
-<script src="admin-pro.js?v=1"></script>
+<script src="admin-pro.js?v=2"></script>
 </body>
 </html>
