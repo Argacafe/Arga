@@ -1,0 +1,253 @@
+/* Extra admin tools: discounts, announcement, QR codes, stats, filters, undo/redo, health check, change review, CSV */
+(function(){
+"use strict";
+var D=document,$=function(s,r){return(r||D).querySelector(s)};
+function el(t,c,h){var e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function F(n){return typeof fa==="function"?fa(String(n)):String(n)}
+function X(s){return typeof esc==="function"?esc(s):String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var NS="argacafe-werya1992w";
+function nh(s){var h=5381;s=String(s);for(var k=0;k<s.length;k++)h=((h<<5)+h+s.charCodeAt(k))>>>0;return h.toString(36)}
+
+/* ---------- modal ---------- */
+function modal(title,html,foot){
+  var o=el("div");o.style.cssText="position:fixed;inset:0;z-index:10000;background:#000a;display:flex;align-items:flex-end;justify-content:center";
+  var c=el("div","card");c.style.cssText="width:100%;max-width:560px;max-height:86vh;overflow:auto;margin:0;border-radius:18px 18px 0 0;padding:16px";
+  c.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">'+X(title)+'</h2><button type="button" class="btn sec sm" data-x>بستن</button></div><div data-b>'+html+'</div>'+(foot||"");
+  o.appendChild(c);D.body.appendChild(o);
+  function close(){o.remove()}
+  c.querySelector("[data-x]").onclick=close;o.addEventListener("click",function(e){if(e.target===o)close()});
+  return {box:c.querySelector("[data-b]"),root:c,close:close};
+}
+
+/* ---------- defaults ---------- */
+function dsc(){var d=SITE.disc=SITE.disc||{};if(d.on==null)d.on=1;if(d.pct==null)d.pct=2;d.hh=d.hh||{on:0,from:"15:00",to:"17:00",pct:10};return d}
+function ann(){var a=SITE.ann=SITE.ann||{};if(a.on==null)a.on=0;["fa","en","ku","from","to"].forEach(function(k){if(a[k]==null)a[k]=""});return a}
+
+/* ---------- settings cards ---------- */
+var cardsBuilt=false;
+function buildCards(){
+  if(cardsBuilt||!$("#infoView"))return;cardsBuilt=true;
+  var wrap=el("div");wrap.id="proCards";
+  wrap.innerHTML=
+  '<div class="card"><h2>تخفیف‌ها</h2>'+
+   '<label class="tg2"><span>تخفیف ورود با گوگل</span><input type="checkbox" id="pdOn"></label>'+
+   '<div class="lbl">درصد تخفیف ورود با گوگل</div><input id="pdPct" type="number" min="1" max="60" inputmode="numeric" dir="ltr" style="margin-bottom:10px">'+
+   '<label class="tg2"><span>ساعت خوش (برای همه‌ی بازدیدکننده‌ها)</span><input type="checkbox" id="hhOn"></label>'+
+   '<div class="g2"><div><div class="lbl">از ساعت</div><input id="hhFrom" type="time" dir="ltr"></div><div><div class="lbl">تا ساعت</div><input id="hhTo" type="time" dir="ltr"></div></div>'+
+   '<div class="lbl" style="margin-top:8px">درصد تخفیف ساعت خوش</div><input id="hhPct" type="number" min="1" max="60" inputmode="numeric" dir="ltr">'+
+   '<p class="mut" style="margin:8px 0 0;font-size:12px">ساعت‌ها به وقت تهران است. اگه ساعت خوش فعال باشه و مشتری هم با گوگل وارد شده باشه، تخفیف بزرگ‌تر اعمال می‌شه، نه جمع هر دو. توی ساعت خوش یه نوار اعلان هم بالای سایت دیده می‌شه.</p></div>'+
+  '<div class="card"><h2>اعلان بالای سایت</h2>'+
+   '<label class="tg2"><span>نمایش اعلان</span><input type="checkbox" id="anOn"></label>'+
+   '<div class="lbl">متن فارسی</div><input id="anFa" maxlength="120">'+
+   '<div class="lbl" style="margin-top:6px">متن انگلیسی (اختیاری)</div><input id="anEn" maxlength="120" dir="ltr">'+
+   '<div class="lbl" style="margin-top:6px">متن کوردی (اختیاری)</div><input id="anKu" maxlength="120">'+
+   '<div class="g2" style="margin-top:6px"><div><div class="lbl">از تاریخ (اختیاری)</div><input id="anFrom" type="date" dir="ltr"></div><div><div class="lbl">تا تاریخ (اختیاری)</div><input id="anTo" type="date" dir="ltr"></div></div>'+
+   '<p class="mut" style="margin:8px 0 0;font-size:12px">مثلاً «فردا تعطیلیم» یا «منوی جدید اضافه شد». اگه تاریخ نذاری، تا وقتی روشنه نشون داده می‌شه. مشتری می‌تونه با ✕ ببندتش.</p></div>'+
+  '<div class="card"><h2>سفارش و QR میزها</h2>'+
+   '<label class="tg2"><span>دکمه‌ی ارسال سفارش به واتساپ (توی قالب میز)</span><input type="checkbox" id="woOn"></label>'+
+   '<p class="mut" id="woHint" style="margin:0 0 10px;font-size:12px"></p>'+
+   '<div class="g2"><div><div class="lbl">تعداد میزها</div><input id="qrN" type="number" min="1" max="80" value="10" inputmode="numeric" dir="ltr"></div><div><div class="lbl">آدرس سایت</div><input id="qrU" dir="ltr"></div></div>'+
+   '<div style="margin-top:10px"><button type="button" class="btn sec sm" id="qrGo">ساخت QR میزها برای چاپ</button></div>'+
+   '<p class="mut" style="margin:8px 0 0;font-size:12px">هر QR به سایت با شماره‌ی میز می‌ره و شماره‌ی میز توی پیام سفارش واتساپ نوشته می‌شه.</p></div>'+
+  '<div class="card"><h2>آمار</h2><div id="stOut" class="mut">برای دیدن آمار بزن.</div><div style="margin-top:10px"><button type="button" class="btn sec sm" id="stGo">دریافت آمار</button></div></div>'+
+  '<div class="card"><h2>ابزارهای مدیریت</h2><div style="display:flex;flex-wrap:wrap;gap:8px">'+
+   '<button type="button" class="btn sec sm" id="tlDiff">مرور تغییرات ذخیره‌نشده</button>'+
+   '<button type="button" class="btn sec sm" id="tlHealth">بررسی سلامت منو</button>'+
+   '<button type="button" class="btn sec sm" id="tlCsvOut">خروجی CSV</button>'+
+   '<button type="button" class="btn sec sm" id="tlCsvIn">ورودی CSV</button><input type="file" id="tlCsvFile" accept=".csv,text/csv" class="hide"></div>'+
+   '<p class="mut" style="margin:8px 0 0;font-size:12px">خروجی CSV رو با اکسل باز کن، قیمت یا اسم‌ها رو عوض کن و دوباره با «ورودی CSV» بخون. قبل از اعمال، خلاصه‌ی تغییرات رو می‌بینی.</p></div>';
+  var anchor=$("#tbPv")&&$("#tbPv").closest(".card");
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(wrap,anchor.nextSibling);else $("#infoView").appendChild(wrap);
+  bind();
+}
+function bind(){
+  var i=function(id){return D.getElementById(id)};
+  i("pdOn").onchange=function(e){dsc().on=e.target.checked?1:0;bar()};
+  i("pdPct").oninput=function(e){dsc().pct=Math.min(60,Math.max(0,+e.target.value||0));bar()};
+  i("hhOn").onchange=function(e){dsc().hh.on=e.target.checked?1:0;bar()};
+  i("hhFrom").oninput=function(e){dsc().hh.from=e.target.value;bar()};
+  i("hhTo").oninput=function(e){dsc().hh.to=e.target.value;bar()};
+  i("hhPct").oninput=function(e){dsc().hh.pct=Math.min(60,Math.max(0,+e.target.value||0));bar()};
+  i("anOn").onchange=function(e){ann().on=e.target.checked?1:0;bar()};
+  [["anFa","fa"],["anEn","en"],["anKu","ku"],["anFrom","from"],["anTo","to"]].forEach(function(p){i(p[0]).oninput=function(e){ann()[p[1]]=e.target.value.trim();bar()}});
+  i("woOn").onchange=function(e){SITE.wo=e.target.checked?1:0;bar()};
+  i("qrGo").onclick=qrPrint;i("stGo").onclick=stats;
+  i("tlDiff").onclick=showDiff;i("tlHealth").onclick=health;i("tlCsvOut").onclick=csvOut;
+  i("tlCsvIn").onclick=function(){i("tlCsvFile").click()};
+  i("tlCsvFile").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(f)csvIn(f)});
+}
+function fillCards(){
+  if(!cardsBuilt)return;var i=function(id){return D.getElementById(id)},d=dsc(),a=ann();
+  i("pdOn").checked=d.on!==0;i("pdPct").value=d.pct;i("hhOn").checked=!!d.hh.on;i("hhFrom").value=d.hh.from;i("hhTo").value=d.hh.to;i("hhPct").value=d.hh.pct;
+  i("anOn").checked=!!a.on;i("anFa").value=a.fa;i("anEn").value=a.en;i("anKu").value=a.ku;i("anFrom").value=a.from;i("anTo").value=a.to;
+  i("woOn").checked=SITE.wo!==0;
+  var w=String(INFO.wa||INFO.phone||"").replace(/\D/g,"");
+  i("woHint").textContent=w.length>=8?"شماره‌ی واتساپ ثبت شده، پس دکمه کار می‌کنه.":"اول شماره‌ی واتساپ رو توی اطلاعات تماس بنویس، وگرنه دکمه نمایش داده نمی‌شه.";
+  if(!i("qrU").value)i("qrU").value=location.origin+location.pathname.replace(/[^\/]*$/,"");
+}
+
+/* ---------- QR print ---------- */
+function qrPrint(){
+  if(typeof qrcode!=="function"){toast("کتابخانه‌ی QR بارگذاری نشده.","err");return}
+  var n=Math.min(80,Math.max(1,+$("#qrN").value||1)),u=($("#qrU").value||"").trim();
+  if(!/^https?:\/\//i.test(u)){toast("آدرس سایت باید با https:// شروع بشه.","err");return}
+  var cells="";
+  for(var k=1;k<=n;k++){
+    var q=qrcode(0,"M");q.addData(u+(u.indexOf("?")>-1?"&":"?")+"t="+k);q.make();
+    cells+='<div class="c">'+q.createSvgTag({cellSize:6,margin:2,scalable:true})+'<b>میز '+F(k)+'</b><small>'+X(INFO.name||"")+'</small></div>';
+  }
+  var w=window.open("","_blank");if(!w){toast("پنجره‌ی چاپ بلاک شد. اجازه‌ی پاپ‌آپ بده.","err");return}
+  w.document.write('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>QR میزها</title><style>@page{size:A4;margin:10mm}body{font-family:system-ui,sans-serif;margin:0}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}.c{border:1px dashed #999;border-radius:8px;padding:8px;text-align:center;break-inside:avoid}.c svg{width:100%;height:auto}.c b{display:block;font-size:20px;margin-top:4px}.c small{color:#555}.bar{padding:10px;background:#eee;text-align:center}@media print{.bar{display:none}}</style><div class="bar"><button onclick="print()">چاپ</button></div><div class="g">'+cells+'</div>');
+  w.document.close();
+}
+
+/* ---------- stats ---------- */
+async function getv(k){try{var r=await fetch("https://abacus.jasoncameron.dev/get/"+NS+"/"+k);if(!r.ok)return 0;var j=await r.json();return +j.value||0}catch(e){return 0}}
+async function stats(){
+  var out=$("#stOut");out.textContent="در حال دریافت...";
+  var names=[];CATS.forEach(function(c){c.items.forEach(function(i){if(i.n)names.push(i.n)})});
+  var base=await Promise.all([getv("visits"),getv("gl"),getv("ord")]),rows=[];
+  for(var s=0;s<names.length;s+=8){
+    var part=names.slice(s,s+8),vals=await Promise.all(part.map(function(n){return getv("pk-"+nh(n))}));
+    part.forEach(function(n,k){if(vals[k]>0)rows.push([n,vals[k]])});
+  }
+  rows.sort(function(a,b){return b[1]-a[1]});
+  out.innerHTML='<div class="g2"><div><b>'+F(base[0])+'</b><br><span class="mut">بازدید</span></div><div><b>'+F(base[1])+'</b><br><span class="mut">ورود با گوگل</span></div></div><div style="margin-top:8px"><b>'+F(base[2])+'</b> <span class="mut">سفارش ارسال‌شده به واتساپ</span></div>'+
+   '<div class="lbl" style="margin-top:10px">پرانتخاب‌ترین آیتم‌ها در قالب میز</div>'+(rows.length?rows.slice(0,10).map(function(r,k){return'<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line,#eee)"><span>'+F(k+1)+'. '+X(r[0])+'</span><b>'+F(r[1])+'</b></div>'}).join(""):'<span class="mut">هنوز انتخابی ثبت نشده.</span>');
+}
+
+/* ---------- history (undo/redo) ---------- */
+var H=[],HI=-1,lock=false,tmr=null,BASEL="";
+function snap(){return JSON.stringify({C:CATS,G:GALLERY,I:INFO,S:SITE},function(k,v){return(k==="_open"||k==="_edit"||k==="_tr")?undefined:v})}
+function upd(){var u=$("#pUndo"),r=$("#pRedo");if(u)u.disabled=HI<=0;if(r)r.disabled=HI>=H.length-1}
+function push(){var s=snap();if(H[HI]===s)return;H=H.slice(0,HI+1);H.push(s);if(H.length>80)H.shift();HI=H.length-1;upd()}
+function restore(s){var o=JSON.parse(s);lock=true;CATS=o.C;GALLERY=o.G;INFO=o.I;SITE=o.S;try{render()}catch(e){}try{renderInfo()}catch(e){}try{fillCards();renderTb()}catch(e){}bar();lock=false;upd()}
+function undo(){if(HI>0){HI--;restore(H[HI])}}
+function redo(){if(HI<H.length-1){HI++;restore(H[HI])}}
+
+/* ---------- filters ---------- */
+var PF={};
+var FL=[["nophoto","بدون عکس"],["off","ناموجود"],["notr","بدون ترجمه"],["zero","بدون قیمت"],["sch","ساعت‌دار"]];
+function match(i){
+  if(PF.nophoto&&i.photo)return false;if(PF.off&&!i.off)return false;
+  if(PF.notr&&!((SITE.en!==0&&!i.en)||(SITE.ku!==0&&!i.ku)))return false;
+  if(PF.zero&&(+i.p>0))return false;if(PF.sch&&!i.sch)return false;return true;
+}
+function applyFilter(){
+  var any=Object.keys(PF).some(function(k){return PF[k]});var cnt=0;
+  D.querySelectorAll("#cats .cat").forEach(function(box){
+    var vis=0;box.querySelectorAll(".it").forEach(function(row){
+      var it=CATS[+row.dataset.c]&&CATS[+row.dataset.c].items[+row.dataset.i],ok=!any||(it&&match(it));row.style.display=ok?"":"none";if(ok)vis++;
+    });
+    box.style.display=(any&&!vis)?"none":"";if(any&&vis)box.open=true;cnt+=vis;
+  });
+  var c=$("#pfCnt");if(c)c.textContent=any?(F(cnt)+" مورد"):"";
+}
+function buildFilters(){
+  var s=$("#search");if(!s||$("#pfRow"))return;
+  var r=el("div");r.id="pfRow";r.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px;align-items:center";
+  r.innerHTML=FL.map(function(f){return'<button type="button" class="btn sec sm" data-pf="'+f[0]+'">'+f[1]+'</button>'}).join("")+'<span id="pfCnt" class="mut"></span>';
+  s.parentNode.insertBefore(r,s.nextSibling);
+  r.addEventListener("click",function(e){var b=e.target.closest("[data-pf]");if(!b)return;var k=b.dataset.pf;PF[k]=!PF[k];b.classList.toggle("on",!!PF[k]);b.style.outline=PF[k]?"2px solid var(--accent,#b87333)":"";applyFilter()});
+}
+
+/* ---------- diff ---------- */
+function key(c,i){return c+"\u0001"+i}
+function flat(o){var m={};o.C.forEach(function(c){c.items.forEach(function(i){m[key(c.t,i.n)]=i})});return m}
+function diffs(){
+  var A=JSON.parse(BASEL||snap()),B=JSON.parse(snap()),a=flat(A),b=flat(B),out={add:[],del:[],price:[],off:[],other:[],sets:[]};
+  Object.keys(b).forEach(function(k){var n=k.split("\u0001")[1];if(!(k in a))out.add.push(n);else{var x=a[k],y=b[k];
+    if(+x.p!==+y.p)out.price.push(n+": "+F(x.p)+" ← "+F(y.p));
+    if(!!x.off!==!!y.off)out.off.push(n+": "+(y.off?"ناموجود شد":"موجود شد"));
+    var ch=["d","e","tag","old","en","ed","ku","kd","sch","photo"].filter(function(f){return String(x[f]||"")!==String(y[f]||"")});if(ch.length)out.other.push(n+" ("+ch.length+" مورد)");}});
+  Object.keys(a).forEach(function(k){if(!(k in b))out.del.push(k.split("\u0001")[1])});
+  var names={name:"نام کافه",phone:"تلفن",wa:"واتساپ",address:"آدرس",hours:"ساعت کاری",map:"نقشه",instagram:"اینستاگرام"};
+  ["I","S"].forEach(function(p){var x=A[p]||{},y=B[p]||{};Object.keys(Object.assign({},x,y)).forEach(function(k){if(JSON.stringify(x[k])!==JSON.stringify(y[k]))out.sets.push((p==="I"?(names[k]||"اطلاعات: "+k):"تنظیم: "+k))})});
+  if(JSON.stringify(A.C.map(function(c){return c.t}))!==JSON.stringify(B.C.map(function(c){return c.t})))out.sets.push("دسته‌ها (نام یا ترتیب)");
+  return out;
+}
+function showDiff(){
+  var d=diffs(),sec=function(t,a){return a.length?'<div class="lbl" style="margin-top:10px">'+t+' ('+F(a.length)+')</div>'+a.slice(0,60).map(function(x){return'<div style="padding:3px 0">'+X(x)+'</div>'}).join("")+(a.length>60?'<div class="mut">و '+F(a.length-60)+' مورد دیگر</div>':""):""};
+  var h=sec("آیتم‌های جدید",d.add)+sec("آیتم‌های حذف‌شده",d.del)+sec("تغییر قیمت",d.price)+sec("تغییر موجودی",d.off)+sec("تغییرات دیگر آیتم‌ها",d.other)+sec("اطلاعات و تنظیمات",d.sets);
+  modal("مرور تغییرات",h||'<p class="mut">هیچ تغییر ذخیره‌نشده‌ای نیست.</p>');
+}
+
+/* ---------- health ---------- */
+function health(){
+  var photo=[],tr=[],zero=[],dup=[],long=[],sch=[],emp=[],seen={},names={};
+  CATS.forEach(function(c){if(!c.items.length)emp.push(c.t);c.items.forEach(function(i){
+    var n=i.n||"(بدون نام)",at=n+" ("+c.t+")";if(!i.photo)photo.push(at);
+    if(i.n&&((SITE.en!==0&&!i.en)||(SITE.ku!==0&&!i.ku)))tr.push(at);
+    if(!(+i.p>0))zero.push(at);if(i.n&&seen[i.n])dup.push(at);seen[i.n]=1;
+    if(n.length>35)long.push(at);if(i.sch&&!/^\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}\s*$/.test(i.sch))sch.push(at+": "+i.sch);
+  })});
+  var info=[];["phone","address","hours","map","instagram"].forEach(function(k){if(!INFO[k])info.push(k)});
+  var sec=function(t,a,lv){return a.length?'<div class="lbl" style="margin-top:10px;color:var(--'+(lv==="bad"?"bad":"mut")+')">'+t+' ('+F(a.length)+')</div>'+a.slice(0,40).map(function(x){return'<div style="padding:3px 0">'+X(x)+'</div>'}).join("")+(a.length>40?'<div class="mut">و '+F(a.length-40)+' مورد دیگر</div>':""):""};
+  var m=modal("بررسی سلامت منو",sec("آیتم بدون قیمت",zero,"bad")+sec("نام تکراری",dup,"bad")+sec("ساعت نمایش نامعتبر (مثل 08:00-12:00)",sch,"bad")+sec("دسته‌ی خالی",emp,"bad")+sec("نام خیلی بلند",long)+sec("بدون ترجمه",tr)+sec("بدون عکس",photo)+sec("اطلاعات تماس خالی",info)+'<div id="hbImg" class="mut" style="margin-top:10px">در حال بررسی خرابی عکس‌ها...</div>');
+  var list=[];CATS.forEach(function(c){c.items.forEach(function(i){if(i.photo&&!PENDING[i.photo])list.push(i)})});
+  var bad=[],left=list.length;if(!left){$("#hbImg",m.box).textContent="عکس‌ها سالمن.";return}
+  list.forEach(function(i){var im=new Image();im.onload=function(){fin()};im.onerror=function(){bad.push(i.n+" ← "+i.photo);fin()};im.src=i.photo});
+  function fin(){if(--left)return;var b=$("#hbImg",m.box);if(b)b.innerHTML=bad.length?'<div class="lbl" style="color:var(--bad)">عکس خراب ('+F(bad.length)+')</div>'+bad.map(function(x){return'<div>'+X(x)+'</div>'}).join(""):"همه‌ی عکس‌ها درست باز می‌شن."}
+}
+
+/* ---------- CSV ---------- */
+var COLS=["category","name","price","description","available","tag","old_price","name_en","desc_en","name_ku","desc_ku","schedule"];
+function cq(v){v=String(v==null?"":v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csvOut(){
+  var rows=[COLS.join(",")];
+  CATS.forEach(function(c){c.items.forEach(function(i){rows.push([c.t,i.n,i.p,i.d,i.off?0:1,i.tag,i.old||"",i.en,i.ed,i.ku,i.kd,i.sch||""].map(cq).join(","))})});
+  var b=new Blob(["\ufeff"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}),a=el("a");a.href=URL.createObjectURL(b);a.download="arga-menu-"+new Date().toISOString().slice(0,10)+".csv";D.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function parseCsv(t){
+  t=t.replace(/^\ufeff/,"");var rows=[],row=[],f="",q=false;
+  for(var k=0;k<t.length;k++){var c=t[k];
+    if(q){if(c==='"'){if(t[k+1]==='"'){f+='"';k++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&t[k+1]==="\n")k++;row.push(f);f="";if(row.length>1||row[0]!=="")rows.push(row);row=[]}
+    else f+=c}
+  if(f!==""||row.length){row.push(f);rows.push(row)}return rows;
+}
+async function csvIn(file){
+  var rows=parseCsv(await file.text());if(rows.length<2){toast("فایل CSV خالی است.","err");return}
+  var hd=rows[0].map(function(h){return h.trim().toLowerCase()}),ix={};COLS.forEach(function(c){ix[c]=hd.indexOf(c)});
+  if(ix.name<0){toast("ستون name پیدا نشد. اول از «خروجی CSV» استفاده کن.","err");return}
+  var plan=[],skip=0,upd=0,add=0;
+  rows.slice(1).forEach(function(r){
+    var g=function(c){return ix[c]>=0?(r[ix[c]]||"").trim():""},name=g("name");if(!name)return;
+    var cat=CATS.find(function(c){return c.t===g("category")||(c.en&&c.en===g("category"))});
+    var it=cat&&cat.items.find(function(i){return i.n===name})||(!g("category")&&CATS.reduce(function(a,c){return a||c.items.find(function(i){return i.n===name})},null));
+    if(it){plan.push({it:it,g:g});upd++}else if(cat){plan.push({cat:cat,g:g,name:name});add++}else skip++;
+  });
+  if(!(await ask("آیتم‌های تغییرکرده: "+F(upd)+"، آیتم‌های جدید: "+F(add)+(skip?"، ردشده (دسته‌ی نامعلوم): "+F(skip):"")+". اعمال شود؟")))return;
+  plan.forEach(function(p){
+    var i=p.it||(function(){var n={n:p.name,p:"",d:"",e:"",photo:"",off:0,tag:"",old:0,en:"",ed:"",ku:"",kd:"",sch:""};p.cat.items.push(n);return n})(),g=p.g;
+    var pr=parseFloat(enDigits(g("price")));if(!isNaN(pr))i.p=pr;
+    if(g("description"))i.d=g("description");if(g("tag"))i.tag=g("tag").slice(0,20);
+    var ol=parseFloat(enDigits(g("old_price")));if(!isNaN(ol)&&ol>=0)i.old=ol;
+    if(g("available")!==""){i.off=(g("available")==="0"||/^(no|false)$/i.test(g("available")))?1:0}
+    if(g("name_en"))i.en=g("name_en");if(g("desc_en"))i.ed=g("desc_en");if(g("name_ku"))i.ku=g("name_ku");if(g("desc_ku"))i.kd=g("desc_ku");
+    if(g("schedule"))i.sch=g("schedule");
+  });
+  render();bar();toast("CSV اعمال شد. بعد از بررسی، ذخیره و انتشار رو بزن.");
+}
+
+/* ---------- wiring ---------- */
+function topBar(){
+  var b=$("#bar");if(!b||$("#pUndo"))return;
+  var u=el("button","btn sec sm");u.id="pUndo";u.type="button";u.textContent="↶";u.title="برگشت (Ctrl+Z)";
+  var r=el("button","btn sec sm");r.id="pRedo";r.type="button";r.textContent="↷";r.title="جلو (Ctrl+Shift+Z)";
+  var d=el("button","btn sec sm");d.id="pDiff";d.type="button";d.textContent="تغییرات";
+  b.insertBefore(d,b.firstChild.nextSibling);b.insertBefore(r,d);b.insertBefore(u,r);
+  u.onclick=undo;r.onclick=redo;d.onclick=showDiff;upd();
+}
+D.addEventListener("keydown",function(e){
+  var t=e.target&&e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||(e.target&&e.target.isContentEditable))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo()}
+});
+var _bar=bar;bar=function(){_bar.apply(this,arguments);if(!lock){clearTimeout(tmr);tmr=setTimeout(function(){push();try{if(!dirty())BASEL=snap()}catch(e){}},300)}};
+var _render=render;render=function(){_render.apply(this,arguments);applyFilter()};
+var _ri=renderInfo;renderInfo=function(){_ri.apply(this,arguments);buildCards();fillCards()};
+var _load=load;load=async function(){var r=await _load.apply(this,arguments);BASEL=snap();H=[BASEL];HI=0;topBar();buildFilters();buildCards();fillCards();upd();return r};
+window.argaPro={diffs:diffs,snap:snap,undo:undo,redo:redo,push:push,hist:function(){return {n:H.length,i:HI}},health:health,showDiff:showDiff,csvOut:csvOut,parseCsv:parseCsv};
+})();

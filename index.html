@@ -84,6 +84,8 @@ body.tpl-table #stories,body.tpl-table .tabs,body.tpl-table #searchBox,body.tpl-
 #tbHome .tb-sw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;border-radius:inherit}
 #tbHome .tb-sw img{will-change:transform}
 #tbHome .tb-bar{pointer-events:none}
+#tbHome .tb-bar{flex-wrap:wrap}
+#tbHome .tb-send{display:none;order:3;flex:1 0 100%;margin-top:8px;padding:11px;border-radius:14px;background:#25a244;color:#fff;font-size:14px;font-weight:700;box-shadow:0 4px 14px #0006;pointer-events:auto}
 #tbHome .tb-sum,#tbHome .tb-clear{pointer-events:auto}
 #tbHome .tb-sum{font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
 #tbHome .tb-sum small{display:block;font-size:11px;font-weight:400;opacity:.85}
@@ -251,6 +253,9 @@ html[dir=ltr] .info>[data-close]{float:right!important}
 .tile .np{display:block;font-size:10.5px;font-weight:800;margin-top:1px;opacity:.95;white-space:nowrap}
 nav.bottom{border-top:0;padding-top:10px;background:var(--navbg);backdrop-filter:blur(14px)}
 nav.bottom button svg{width:27px;height:27px;stroke-width:1.9}
+#annBar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;background:var(--accent,#b87333);color:#fff;font-size:13px;font-weight:700;text-align:center;line-height:1.5}
+#annBar[hidden]{display:none}
+#annBar button{flex:none;color:#fff;font-size:16px;opacity:.85;padding:0 4px}
 .nav-pv{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 1px);margin-left:-6px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:8px solid var(--accent,#d4a017);opacity:0;pointer-events:none;z-index:31}
 nav.bottom button.on svg{stroke-width:2.6;fill:currentColor}
 .navav{width:27px;height:27px;border-radius:50%;display:block;border:1.5px solid transparent}
@@ -499,6 +504,7 @@ svg.hb path{fill:#e0245e;stroke:currentColor;animation:heartRW 2.8s ease-in-out 
     <button id="btnFavTop" aria-label="قاب شما"><span class="hs">🫱🏻‍🫲🏽</span></button>
   </div>
 </header>
+<div id="annBar" hidden></div>
 
 <main id="home">
   <section class="profile">
@@ -665,7 +671,7 @@ const MENU=[
 const CATS=[{id:"all",t:"همه",en:"All",ku:"هەموو",e:"🍽️"},...MENU.map(m=>({id:m.id,t:m.t,en:m.en||"",ku:m.ku||"",e:m.e}))];
 const ct=c=>LANG==="en"&&c.en?c.en:LANG==="ku"&&c.ku?c.ku:c.t;
 const ITEMS=[];let _id=0;
-MENU.forEach(m=>m.items.forEach(([n,p,d,e,x])=>{x=x||{};ITEMS.push({id:++_id,c:m.id,n,p,d:d||"",e:e||m.e,g:m.g,off:x.off?1:0,tag:x.tag||"",old:x.old||0,en:x.en||"",ed:x.ed||"",ku:x.ku||"",kd:x.kd||""})}));
+MENU.forEach(m=>m.items.forEach(([n,p,d,e,x])=>{x=x||{};ITEMS.push({id:++_id,c:m.id,n,p,d:d||"",e:e||m.e,g:m.g,off:x.off?1:0,tag:x.tag||"",old:x.old||0,en:x.en||"",ed:x.ed||"",ku:x.ku||"",kd:x.kd||"",sch:x.sch||""})}));
 
 const PHOTOS={
  "آمریکانو":"photo-1583577012061-d69d2dbc900a",
@@ -684,9 +690,19 @@ const price=p=>fa(LANG==="en"&&SITE.fx===1?Math.round(p*1.3):p)+(LANG==="en"?",0
 const nm=i=>LANG==="en"&&i.en?i.en:LANG==="ku"&&i.ku?i.ku:i.n;
 const ds=i=>LANG==="en"&&i.en?(i.ed||i.d):LANG==="ku"&&i.ku?(i.kd||i.d):i.d;
 let DISC=false;try{DISC=localStorage.getItem("arga_gl")==="1"}catch(e){}
-const DPCT=2;
-const priceD=p=>{const full=Math.round((LANG==="en"&&SITE.fx===1?p*1.3:p)*1000);let v=Math.round(full*(100-DPCT)/100/500)*500;if(v>=full)v=full-500;return fa(v.toLocaleString("en"))+(LANG==="en"?" Toman":LANG==="ku"?" تمەن":" تومان")};
-const priceH=i=>DISC&&!i.off&&typeof i.p==="number"?`<s class="old">${price(i.p)}</s> ${priceD(i.p)}`:(i.old?`<s class="old">${price(i.old)}</s> `:"")+price(i.p);
+const DISCQ=()=>Object.assign({on:1,pct:2,hh:{on:0,from:"15:00",to:"17:00",pct:10}},SITE.disc||{});
+function tehranMin(){try{var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()),h=0,m=0;p.forEach(function(x){if(x.type==="hour")h=+x.value%24;if(x.type==="minute")m=+x.value});return h*60+m}catch(e){var d=new Date();return d.getHours()*60+d.getMinutes()}}
+function tmin(t){var m=String(t||"").match(/^(\d{1,2}):(\d{2})$/);return m?(+m[1])*60+(+m[2]):null}
+function inRange(a,b,now){var x=tmin(a),y=tmin(b);if(x==null||y==null)return false;return x<=y?(now>=x&&now<y):(now>=x||now<y)}
+function schOk(r){var m=String(r||"").match(/^\s*(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*$/);return m?inRange(m[1],m[2],tehranMin()):true}
+const hhNow=()=>{const h=DISCQ().hh||{};return h.on&&inRange(h.from,h.to,tehranMin())?(+h.pct||0):0};
+const effPct=()=>{const d=DISCQ(),mem=(DISC&&d.on!==0)?(+d.pct||0):0;return Math.max(mem,hhNow())};
+function applySch(){ITEMS.forEach(function(i){if(i._o===undefined)i._o=i.off;i.off=(i._o||(i.sch&&!schOk(i.sch)))?1:0})}
+applySch();
+function nh(s){var h=5381;s=String(s);for(var k=0;k<s.length;k++)h=((h<<5)+h+s.charCodeAt(k))>>>0;return h.toString(36)}
+function hit(k){try{fetch("https://abacus.jasoncameron.dev/hit/argacafe-werya1992w/"+k,{keepalive:true}).catch(function(){})}catch(e){}}
+const priceD=p=>{const pc=effPct(),full=Math.round((LANG==="en"&&SITE.fx===1?p*1.3:p)*1000);let v=Math.round(full*(100-pc)/100/500)*500;if(v>=full)v=full-500;return fa(v.toLocaleString("en"))+(LANG==="en"?" Toman":LANG==="ku"?" تمەن":" تومان")};
+const priceH=i=>effPct()>0&&!i.off&&typeof i.p==="number"?`<s class="old">${price(i.p)}</s> ${priceD(i.p)}`:(i.old?`<s class="old">${price(i.old)}</s> `:"")+price(i.p);
 const badge=i=>(i.off?`<span class="ofl">${tr("ناموجود")}</span>`:"")+(i.tag?`<span class="tg">${eh(i.tag)}</span>`:"");
 let cat="all",view="grid",onlyFav=false,query="";
 let favs=new Set();
@@ -1625,7 +1641,7 @@ const act=()=>{hide();arm()};
   function q(s){return HOME.querySelector(s)}
   function unitTxt(){return LANG==="en"?" Toman":LANG==="ku"?" تمەن":" تومان"}
   function full(p){return Math.round((LANG==="en"&&SITE.fx===1?p*1.3:p)*1000)}
-  function unit(p){var f=full(p);if(!DISC)return f;var v=Math.round(f*(100-DPCT)/100/500)*500;return v>=f?f-500:v}
+  function unit(p){var f=full(p),pc=effPct();if(!pc)return f;var v=Math.round(f*(100-pc)/100/500)*500;return v>=f?f-500:v}
   function pic(i){return i.img?'<img'+(i.cut?' class="cut"':'')+' src="'+eh(i.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':''}
   function face(i){return pic(i)||'<span>'+eh(i.e||"")+'</span>'}
   function msg(t){var m=q(".tb-msg");m.textContent=t;m.classList.add("show");clearTimeout(msgT);msgT=setTimeout(function(){m.classList.remove("show")},1600)}
@@ -1659,9 +1675,11 @@ const act=()=>{hide();arm()};
       if(n){if(!t){t=mk("b");b.appendChild(t)}t.textContent=fa(String(n))}else if(t)t.remove();
     });
     var n=placed.length,sum=placed.reduce(function(a,p){return a+unit(p.item.p)},0);
-    q(".tb-sum").innerHTML=n?(fa(String(n))+" "+L("آیتم","items","بڕگە")+" · "+fa(sum.toLocaleString("en"))+unitTxt()+(DISC?"<small>"+L("با تخفیف ۲٪","2% discount applied","بە داشکاندنی ٢٪")+"</small>":"")):L("آیتم‌ها را از بالا انتخاب کن","Pick items from the top","لە سەرەوە بڕگەکان هەڵبژێرە");
+    q(".tb-sum").innerHTML=n?(fa(String(n))+" "+L("آیتم","items","بڕگە")+" · "+fa(sum.toLocaleString("en"))+unitTxt()+(effPct()?"<small>"+L("با تخفیف "+fa(String(effPct()))+"٪",effPct()+"% discount applied","بە داشکاندنی "+fa(String(effPct()))+"٪")+"</small>":"")):L("آیتم‌ها را از بالا انتخاب کن","Pick items from the top","لە سەرەوە بڕگەکان هەڵبژێرە");
     q(".tb-clear").style.visibility=n?"visible":"hidden";
     q(".tb-clear").textContent=L("خالی کردن میز","Clear table","مێز چۆڵ بکە");
+    var sb=q(".tb-send"),can=n&&SITE.wo!==0&&(typeof waNumber==="function"&&waNumber().length>=8);
+    sb.style.display=can?"block":"none";sb.textContent=L("ارسال سفارش به واتساپ","Send order on WhatsApp","ناردنی داواکاری بە واتسئاپ");
   }
   var TBLIQ={
     "images/latte-swan.jpg":{x:40,y:32,rx:21,ry:10,k:"c"},"images/syrup-latte-swan.jpg":{x:40,y:32,rx:21,ry:10,k:"c"},
@@ -1704,7 +1722,7 @@ const act=()=>{hide();arm()};
   function add(i,from){
     var c=tbPick(geo,placed.map(function(p){return p.circ}));
     if(!c){msg(L("میز پر شد","The table is full","مێزەکە پڕە"));return}
-    var it={id:++seq,item:i,circ:c,rot:((seq*37)%7)-3};
+    var it={id:++seq,item:i,circ:c,rot:((seq*37)%7)-3};hit("pk-"+nh(i.n));
     var cut=TBPIC[i.n];
     var e=mk("div","tb-it",'<div class="tb-pl'+(cut?' free':'')+'">'+(cut?'<img src="'+cut+'" alt="">':face(i))+'</div><div class="tb-lb">'+eh(nm(i))+'</div>');
     it.el=e;placed.push(it);q(".tb-stage").appendChild(e);put(it);
@@ -1755,7 +1773,7 @@ const act=()=>{hide();arm()};
     HOME.innerHTML='<img class="tb-bg" alt="" src="'+eh(T.bg||BGDEF)+'"><div class="tb-shade"></div>'
       +'<div class="tb-top"><div class="tb-row1"><div class="tb-cats"></div></div><div class="tb-stories"></div></div>'
       +'<div class="tb-stage"></div><div class="tb-msg"></div>'
-      +'<div class="tb-bar"><div class="tb-sum"></div><button type="button" class="tb-clear"></button></div>';
+      +'<div class="tb-bar"><div class="tb-sum"></div><button type="button" class="tb-clear"></button><button type="button" class="tb-send"></button></div>';
     built=true;placed=[];
     var bgi=q(".tb-bg");bgi.onload=function(){if(T.bg&&bgi.naturalWidth){IW=bgi.naturalWidth;IH=bgi.naturalHeight;onResize()}};
     bgi.onerror=function(){if(T.bg&&bgi.getAttribute("src")!==BGDEF){IW=912;IH=1169;T=Object.assign({},T,{bg:""});bgi.src=BGDEF}};
@@ -1769,6 +1787,14 @@ const act=()=>{hide();arm()};
     q(".tb-stage").onclick=function(e){
       var t=e.target.closest(".tb-it");if(!t)return;
       var it=placed.find(function(p){return p.el===t});if(it)removeIt(it);
+    };
+    q(".tb-send").onclick=function(){
+      if(!placed.length)return;
+      var g={},lines=[],tot=0;placed.forEach(function(p){var k=p.item.id;g[k]=g[k]||{i:p.item,n:0};g[k].n++});
+      Object.keys(g).forEach(function(k){var x=g[k],u=unit(x.i.p)*x.n;tot+=u;lines.push("• "+nm(x.i)+(x.n>1?" ×"+x.n:"")+" — "+u.toLocaleString("en")+unitTxt())});
+      var tn="";try{tn=new URLSearchParams(location.search).get("t")||sessionStorage.getItem("arga_tbl")||"";if(tn)sessionStorage.setItem("arga_tbl",tn)}catch(e){}
+      var msg=L("سلام، سفارش من:","Hi, my order:","سڵاو، داواکارییەکەم:")+"\n"+lines.join("\n")+"\n"+L("جمع:","Total:","کۆ:")+" "+tot.toLocaleString("en")+unitTxt()+(tn?"\n"+L("میز ","Table ","مێز ")+tn:"");
+      hit("ord");window.open("https://wa.me/"+waNumber()+"?text="+encodeURIComponent(msg),"_blank","noopener");
     };
     q(".tb-clear").onclick=function(){placed.slice().forEach(function(it,k){setTimeout(function(){removeIt(it)},k*50)})};
   }
@@ -1856,7 +1882,7 @@ const act=()=>{hide();arm()};
         client_id:GCID,scope:"openid email profile",
         callback:function(r){
           if(!r||!r.access_token){toast(L("ورود انجام نشد","Sign-in failed","چوونەژوورەوە سەرکەوتوو نەبوو"));return}
-          FA.signInWithCredential(AU,FA.GoogleAuthProvider.credential(null,r.access_token)).catch(function(er){toast(L("ورود انجام نشد","Sign-in failed","چوونەژوورەوە سەرکەوتوو نەبوو")+" ("+((er&&er.code)||"?")+")")});
+          FA.signInWithCredential(AU,FA.GoogleAuthProvider.credential(null,r.access_token)).then(function(){hit("gl")}).catch(function(er){toast(L("ورود انجام نشد","Sign-in failed","چوونەژوورەوە سەرکەوتوو نەبوو")+" ("+((er&&er.code)||"?")+")")});
         },
         error_callback:function(){}
       }).requestAccessToken({prompt:"select_account"});
@@ -1895,6 +1921,28 @@ const act=()=>{hide();arm()};
     btn.animate([{transform:"scale(1)"},{transform:"scale(1.28)",offset:.25},{transform:"scale(.94)",offset:.55},{transform:"scale(1)"}],{duration:520,easing:"ease-out"});
   }
   nav.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-nav]");if(b)seesaw(b)});
+})();
+</script>
+<script>
+(function(){
+  var el=document.getElementById("annBar");if(!el)return;
+  function today(){try{return new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Tehran"})}catch(e){return new Date().toISOString().slice(0,10)}}
+  function annText(){var a=SITE.ann||{};if(!a.on)return"";var t=today();if(a.from&&t<a.from)return"";if(a.to&&t>a.to)return"";return L(a.fa||"",a.en||a.fa||"",a.ku||a.fa||"")}
+  function hhText(){var h=hhNow();if(!h)return"";var to=(DISCQ().hh||{}).to;return L("🎉 ساعت خوش! "+fa(String(h))+"٪ تخفیف تا "+fa(to),"🎉 Happy hour! "+h+"% off until "+to,"🎉 کاتژمێری خۆش! "+fa(String(h))+"٪ داشکاندن تا "+fa(to))}
+  var last="";
+  function paint(){
+    var t=[hhText(),annText()].filter(Boolean).join("  ·  "),gone="";
+    try{gone=sessionStorage.getItem("arga_ann_x")||""}catch(e){}
+    if(!t||gone===t){el.hidden=true;el.textContent="";last=t;return}
+    if(t===last&&!el.hidden)return;
+    last=t;el.hidden=false;el.innerHTML="<span></span><button type=\"button\" aria-label=\"close\">✕</button>";
+    el.firstChild.textContent=t;
+    el.querySelector("button").onclick=function(){try{sessionStorage.setItem("arga_ann_x",t)}catch(e){}el.hidden=true};
+  }
+  paint();
+  var _r=render;render=function(){_r.apply(this,arguments);paint()};
+  var lh=hhNow();
+  setInterval(function(){var h=hhNow();applySch();if(h!==lh){lh=h;render()}else paint()},60000);
 })();
 </script>
 </body>
