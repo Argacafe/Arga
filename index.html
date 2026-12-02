@@ -492,6 +492,8 @@ svg.hb path{fill:#e0245e;stroke:currentColor;animation:heartRW 2.8s ease-in-out 
 #pick button+button{margin-top:2px}
 </style>
 <script>try{if(/[?&]play=nf\b/.test(location.search))document.documentElement.classList.add("gonly")}catch(e){}</script>
+<script>try{if(localStorage.getItem("arga_tpl")==="ascii")document.documentElement.classList.add("asc-pre")}catch(e){}</script>
+<style>html.asc-pre header.top,html.asc-pre #home,html.asc-pre nav.bottom{display:none!important}html.asc-pre body{background:#050403}</style>
 <style>html.gonly,html.gonly body{background:#14110d}html.gonly body>*:not(#modal){display:none!important}</style>
 </head>
 <body>
@@ -1800,24 +1802,37 @@ const act=()=>{hide();arm()};
   }
   function apply(v,quiet){
     on=v;document.body.classList.toggle("tpl-table",v);
-    try{v?localStorage.setItem(KEY,"table"):localStorage.removeItem(KEY)}catch(e){}
+    try{localStorage.setItem(KEY,v?"table":"default")}catch(e){}
     if(v){
       if(!built)build();else onResize();
       requestAnimationFrame(function(){onResize()});
       if(!quiet){var hh=(document.querySelector("header.top")||{offsetHeight:0}).offsetHeight;window.scrollTo({top:HOME.getBoundingClientRect().top+(window.pageYOffset||0)-hh,behavior:"smooth"})}
     }else{HOME.innerHTML="";built=false;placed=[]}
   }
+  function ascOn(){return!!(window.argaAscii&&argaAscii.active())}
+  function loadAsc(){return new Promise(function(ok,no){if(window.argaAscii)return ok();var sc=document.createElement("script");sc.src="ascii.js?v=1";sc.onload=function(){ok()};sc.onerror=function(){no(new Error("ascii"))};document.head.appendChild(sc)})}
+  async function setTpl(n,quiet){
+    if(n==="ascii"){
+      if(ascOn())return;
+      if(on)apply(false,true);
+      try{await loadAsc();argaAscii.start();localStorage.setItem(KEY,"ascii")}catch(e){document.documentElement.classList.remove("asc-pre");try{toast(L("بارگذاری قالب ASCII Art ممکن نشد.","Could not load the ASCII Art template.","بارکردنی قاڵبی ASCII Art نەکرا."))}catch(x){}}
+      return;
+    }
+    if(ascOn())argaAscii.stop();
+    var t=n==="table";if(t!==on||!quiet)apply(t,quiet);else try{localStorage.setItem(KEY,t?"table":"default")}catch(e){}
+  }
+  window.argaSetTpl=setTpl;
   var tplMenu=null,un=document.querySelector(".uname");
   function closeMenu(){if(tplMenu){tplMenu.remove();tplMenu=null;if(un)un.classList.remove("open");if(un)un.setAttribute("aria-expanded","false")}}
   function openMenu(){
     closeMenu();
     tplMenu=mk("div");tplMenu.id="tplMenu";
-    tplMenu.innerHTML='<button type="button" data-v="0"'+(on?'':' class="on"')+'><span>'+L("قالب پیش‌فرض","Default template","قاڵبی بنەڕەت")+'</span><span class="ck">✓</span></button>'
-      +'<button type="button" data-v="1"'+(on?' class="on"':'')+'><span>'+L("قالب میز","Table template","قاڵبی مێز")+'</span><span class="ck">✓</span></button>';
+    var cur=ascOn()?"ascii":on?"table":"default";
+    tplMenu.innerHTML=[["default",L("قالب پیش‌فرض","Default template","قاڵبی بنەڕەت")],["table",L("قالب میز","Table template","قاڵبی مێز")],["ascii","ASCII Art"]].map(function(o){return'<button type="button" data-v="'+o[0]+'"'+(cur===o[0]?' class="on"':'')+'><span>'+o[1]+'</span><span class="ck">✓</span></button>'}).join("");
     un.appendChild(tplMenu);un.classList.add("open");un.setAttribute("aria-expanded","true");
     tplMenu.onclick=function(e){
       e.stopPropagation();var b=e.target.closest("button[data-v]");if(!b)return;
-      var v=b.dataset.v==="1";closeMenu();if(v!==on)apply(v);
+      closeMenu();setTpl(b.dataset.v);
     };
   }
   if(un){
@@ -1832,7 +1847,8 @@ const act=()=>{hide();arm()};
     if(on&&built){cats();stories();placed.forEach(function(it){var lb=it.el.querySelector(".tb-lb");if(lb)lb.textContent=nm(it.item)});refresh()}
   };
   addEventListener("resize",onResize);addEventListener("load",onResize);addEventListener("scroll",stick,{passive:true});
-  try{if(localStorage.getItem(KEY)==="table")apply(true,true)}catch(e){}
+  try{var stv=localStorage.getItem(KEY),cur0=stv||SITE.tpl||"default";
+    if(cur0==="table")apply(true,true);else if(cur0==="ascii"){document.documentElement.classList.add("asc-pre");setTpl("ascii",true)}}catch(e){}
 })();
 </script>
 <script>

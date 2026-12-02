@@ -21,6 +21,8 @@ function modal(title,html,foot){
 
 /* ---------- defaults ---------- */
 function dsc(){var d=SITE.disc=SITE.disc||{};if(d.on==null)d.on=1;if(d.pct==null)d.pct=2;d.hh=d.hh||{on:0,from:"15:00",to:"17:00",pct:10};return d}
+function asc(){var a=SITE.asc=SITE.asc||{};if(a.mus==null)a.mus=1;if(!Array.isArray(a.tracks))a.tracks=["midnight","rain","espresso","dusk"];if(!a.def)a.def="midnight";if(a.vol==null)a.vol=55;return a}
+var TRN={midnight:"نیمه‌شب کافه",rain:"باران پشت پنجره",espresso:"اسپرسوی گرم",dusk:"غروب جاز"};
 function ann(){var a=SITE.ann=SITE.ann||{};if(a.on==null)a.on=0;["fa","en","ku","from","to"].forEach(function(k){if(a[k]==null)a[k]=""});return a}
 
 /* ---------- settings cards ---------- */
@@ -29,6 +31,19 @@ function buildCards(){
   if(cardsBuilt||!$("#infoView"))return;cardsBuilt=true;
   var wrap=el("div");wrap.id="proCards";
   wrap.innerHTML=
+  '<div class="card"><h2>قالب‌های سایت</h2>'+
+   '<div class="lbl">قالب اولیه برای بازدیدکننده‌ها</div>'+
+   '<div id="tpR" style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px">'+
+    '<label class="tg2"><span>قالب پیش‌فرض</span><input type="radio" name="tpl" value="default"></label>'+
+    '<label class="tg2"><span>قالب میز</span><input type="radio" name="tpl" value="table"></label>'+
+    '<label class="tg2"><span>ASCII Art</span><input type="radio" name="tpl" value="ascii"></label></div>'+
+   '<p class="mut" style="margin:0 0 12px;font-size:12px">هر بازدیدکننده می‌تونه از منوی کنار اسم بالای سایت قالب دلخواهش رو انتخاب کنه. این‌جا فقط مشخص می‌شه کسایی که هنوز انتخاب نکردن، سایت رو با کدوم قالب ببینن. تغییر قالب هیچ اطلاعاتی رو پاک نمی‌کنه.</p>'+
+   '<div class="lbl" style="margin-top:10px">موسیقی قالب ASCII Art (Lo-fi Jazz)</div>'+
+   '<label class="tg2"><span>نمایش دکمه‌ی موسیقی</span><input type="checkbox" id="amOn"></label>'+
+   '<div id="amT" style="display:flex;flex-direction:column;gap:6px;margin:6px 0"></div>'+
+   '<div class="lbl">موسیقی پیش‌فرض</div><select id="amDef"></select>'+
+   '<div class="lbl" style="margin-top:8px">میزان صدای اولیه <span id="amVV" class="mut"></span></div><input id="amVol" type="range" min="0" max="100" step="5" style="width:100%">'+
+   '<p class="mut" style="margin:6px 0 0;font-size:12px">موسیقی‌ها اورجینال و بدون کلام هستن و با کد ساخته می‌شن، پس مشکل حق نشر ندارن. موسیقی به‌صورت پیش‌فرض خاموشه و فقط با زدن دکمه‌ی پخش شروع می‌شه. با ▶ می‌تونی همین‌جا گوش بدی.</p></div>'+
   '<div class="card"><h2>تخفیف‌ها</h2>'+
    '<label class="tg2"><span>تخفیف ورود با گوگل</span><input type="checkbox" id="pdOn"></label>'+
    '<div class="lbl">درصد تخفیف ورود با گوگل</div><input id="pdPct" type="number" min="1" max="60" inputmode="numeric" dir="ltr" style="margin-bottom:10px">'+
@@ -62,6 +77,10 @@ function buildCards(){
 }
 function bind(){
   var i=function(id){return D.getElementById(id)};
+  D.querySelectorAll('input[name="tpl"]').forEach(function(r){r.onchange=function(e){if(e.target.checked){SITE.tpl=e.target.value;bar()}}});
+  i("amOn").onchange=function(e){asc().mus=e.target.checked?1:0;bar()};
+  i("amDef").onchange=function(e){asc().def=e.target.value;bar()};
+  i("amVol").oninput=function(e){asc().vol=+e.target.value;i("amVV").textContent="("+F(e.target.value)+"٪)";bar()};
   i("pdOn").onchange=function(e){dsc().on=e.target.checked?1:0;bar()};
   i("pdPct").oninput=function(e){dsc().pct=Math.min(60,Math.max(0,+e.target.value||0));bar()};
   i("hhOn").onchange=function(e){dsc().hh.on=e.target.checked?1:0;bar()};
@@ -78,6 +97,10 @@ function bind(){
 }
 function fillCards(){
   if(!cardsBuilt)return;var i=function(id){return D.getElementById(id)},d=dsc(),a=ann();
+  var tv=SITE.tpl||"default";D.querySelectorAll('input[name="tpl"]').forEach(function(r){r.checked=r.value===tv});
+  var ac=asc();i("amOn").checked=ac.mus!==0;i("amVol").value=ac.vol;i("amVV").textContent="("+F(ac.vol)+"٪)";
+  i("amT").innerHTML=Object.keys(TRN).map(function(k){return'<div style="display:flex;align-items:center;gap:8px"><label class="tg2" style="flex:1;margin:0"><span>'+TRN[k]+'</span><input type="checkbox" data-trk="'+k+'"'+(ac.tracks.indexOf(k)>-1?" checked":"")+'></label><button type="button" class="btn sec sm" data-pv="'+k+'">▶</button></div>'}).join("");
+  var sel=i("amDef");sel.innerHTML=Object.keys(TRN).map(function(k){return'<option value="'+k+'"'+(ac.def===k?" selected":"")+'>'+TRN[k]+'</option>'}).join("");
   i("pdOn").checked=d.on!==0;i("pdPct").value=d.pct;i("hhOn").checked=!!d.hh.on;i("hhFrom").value=d.hh.from;i("hhTo").value=d.hh.to;i("hhPct").value=d.hh.pct;
   i("anOn").checked=!!a.on;i("anFa").value=a.fa;i("anEn").value=a.en;i("anKu").value=a.ku;i("anFrom").value=a.from;i("anTo").value=a.to;
   i("woOn").checked=SITE.wo!==0;
@@ -85,6 +108,28 @@ function fillCards(){
   i("woHint").textContent=w.length>=8?"شماره‌ی واتساپ ثبت شده، پس دکمه کار می‌کنه.":"اول شماره‌ی واتساپ رو توی اطلاعات تماس بنویس، وگرنه دکمه نمایش داده نمی‌شه.";
   if(!i("qrU").value)i("qrU").value=location.origin+location.pathname.replace(/[^\/]*$/,"");
 }
+
+/* template card: track list + preview */
+var PV=null,PVID="";
+D.addEventListener("change",function(e){
+  var t=e.target;if(!t.matches||!t.matches("[data-trk]"))return;
+  var a=asc(),k=t.dataset.trk,i=a.tracks.indexOf(k);
+  if(t.checked&&i<0)a.tracks.push(k);if(!t.checked&&i>-1)a.tracks.splice(i,1);
+  if(!a.tracks.length){a.tracks.push(k);t.checked=true;toast("حداقل یه موسیقی باید فعال بمونه.")}
+  if(a.tracks.indexOf(a.def)<0){a.def=a.tracks[0];var s=D.getElementById("amDef");if(s)s.value=a.def}
+  bar();
+});
+D.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-pv]");if(!b)return;
+  var id=b.dataset.pv;
+  (async function(){
+    if(!window.argaLofi){await new Promise(function(ok,no){var s=el("script");s.src="lofi.js?v=1";s.onload=ok;s.onerror=no;D.head.appendChild(s)})}
+    if(!PV)PV=new argaLofi.Player();
+    D.querySelectorAll("[data-pv]").forEach(function(x){x.textContent="▶"});
+    if(PV.state()==="playing"&&PVID===id){PV.stop();PVID="";return}
+    PV.volume(asc().vol/100);await PV.start(id);PVID=id;b.textContent="■";
+  })().catch(function(){toast("پخش موسیقی ممکن نشد.","err")});
+});
 
 /* ---------- QR print ---------- */
 function qrPrint(){
