@@ -668,7 +668,12 @@ const MENU=[
   ["نوتلا", 85, "", "🍫", {"en":"Nutella","ku":"نۆتێلا"}],
   ["نبات", 30, "", "🍬", {"en":"Rock Candy","ku":"نەبات"}],
   ["شیر", 80, "", "🥛", {"en":"Milk","ku":"شیر"}],
-  [".", 0, "", "", {"off":1}]]}
+  [".", 0, "", "", {"off":1}]]},
+ {id:"cmx7gzd65",t:"دسر",en:"dessert",ku:"شیرینی",e:"🍽️",g:["#d6456f", "#f8a5b8"],items:[
+  ["کوکی نیویورکی", 200, "", "", {"en":"New York cookie","ku":"کوکی نیویۆرک"}],
+  ["کوکی شکلاتی", 200, "", "", {"en":"Chocolate cookie","ku":"کولێرەی شوکولاتە"}],
+  ["کیک دبل چاکلت", 180, "", "", {"en":"Double Chocolate Cake","ku":"کێکی چاکلێتی دەبڵ"}],
+  ["چای باقلوا", 155, "", "", {"en":"Baklava tea","ku":"چای بەکلاڤا"}]]}
 ];
 const CATS=[{id:"all",t:"همه",en:"All",ku:"هەموو",e:"🍽️"},...MENU.map(m=>({id:m.id,t:m.t,en:m.en||"",ku:m.ku||"",e:m.e}))];
 const ct=c=>LANG==="en"&&c.en?c.en:LANG==="ku"&&c.ku?c.ku:c.t;
