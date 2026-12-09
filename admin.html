@@ -315,6 +315,7 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
 .fold:not(.shut)>h2{margin-bottom:10px}
 .fold.shut>:not(h2){display:none!important}
 .det .g2{margin-top:8px}
+.det .trd>.g2{margin:2px 0 6px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line,#e5e5e5)}
 .acts .ag{display:flex;gap:6px;flex-wrap:wrap}
 .acts .bad{margin-inline-start:auto}
@@ -668,12 +669,14 @@ function itemHtml(ci,ii,i){
    '<div class="l-en"><div class="lbl">توضیحات انگلیسی</div><input data-f="ed" dir="ltr" value="'+esc(i.ed||"")+'"></div>'+
    '<div class="l-ku"><div class="lbl">نام کوردی (در حالت کوردی سایت نشان داده می‌شود)</div><input data-f="ku" value="'+esc(i.ku||"")+'"></div>'+
    '<div class="l-ku"><div class="lbl">توضیحات کوردی</div><input data-f="kd" value="'+esc(i.kd||"")+'"></div></details>'+
+   '<details class="trd" data-tx="p"'+(i._xp||i.tag||i.old?" open":"")+'><summary>برچسب و قیمت قبلی'+(i.tag||i.old?' <span class="mut">•</span>':"")+'</summary>'+
    '<div class="g2"><div><div class="lbl">برچسب (مثلاً جدید)</div><input data-f="tag" list="tags" maxlength="20" value="'+esc(i.tag)+'"></div>'+
-   '<div><div class="lbl">قیمت قبلی (خط‌خورده)</div><input data-f="old" class="pr" style="width:100%" inputmode="decimal" dir="ltr" value="'+esc(i.old||"")+'"></div></div>'+
+   '<div><div class="lbl">قیمت قبلی (خط‌خورده)</div><input data-f="old" class="pr" style="width:100%" inputmode="decimal" dir="ltr" value="'+esc(i.old||"")+'"></div></div></details>'+
+   '<details class="trd" data-tx="s"'+(i._xs||i.e||i.sch?" open":"")+'><summary>ایموجی و ساعت نمایش'+(i.e||i.sch?' <span class="mut">•</span>':"")+'</summary>'+
    '<div class="g2"><div><div class="lbl">ایموجی</div><input data-f="e" value="'+esc(i.e)+'" placeholder="'+esc(c.e)+'" style="text-align:center"></div>'+
-   '<div><div class="lbl">ساعت نمایش (مثل 08:00-12:00)</div><input data-f="sch" dir="ltr" placeholder="08:00-12:00" maxlength="11" value="'+esc(i.sch||"")+'"></div></div>'+
-   '<div class="acts"><span class="ag"><button class="btn sec sm" data-photo>'+(i.photo?"تغییر عکس":"افزودن عکس")+'</button>'+(i.photo?'<button class="btn sec sm" data-rmphoto>حذف عکس</button>':"")+'</span>'+
-   '<span class="ag"><button class="btn sec sm" data-dup>کپی</button><button class="btn sec sm" data-up>بالاتر</button><button class="btn sec sm" data-down>پایین‌تر</button></span>'+
+   '<div><div class="lbl">ساعت نمایش (مثل 08:00-12:00)</div><input data-f="sch" dir="ltr" placeholder="08:00-12:00" maxlength="11" value="'+esc(i.sch||"")+'"></div></div></details>'+
+   '<div class="acts"><button class="btn sec sm" data-photo>'+(i.photo?"تغییر عکس":"افزودن عکس")+'</button>'+(i.photo?'<button class="btn sec sm" data-rmphoto aria-label="حذف عکس">✕ عکس</button>':"")+
+   '<span class="ag"><button class="btn sec sm" data-dup>کپی</button><button class="btn sec sm" data-up aria-label="بالاتر">▲</button><button class="btn sec sm" data-down aria-label="پایین‌تر">▼</button></span>'+
    '<button class="btn bad sm" data-del>حذف</button></div></div>':"")+'</div>';
 }
 function bar(){
@@ -998,7 +1001,7 @@ $("#cats").addEventListener("input",e=>{
     }
   },800);
 });
-$("#cats").addEventListener("toggle",e=>{const t=e.target;if(!t.classList||!t.classList.contains("trd"))return;const it=t.closest(".it"),cd=t.closest(".cat");if(it){const x=CATS[+it.dataset.c].items[+it.dataset.i];if(x)x._tr=t.open}else if(cd)CATS[+cd.dataset.c]._tr=t.open},true);
+$("#cats").addEventListener("toggle",e=>{const t=e.target;if(!t.classList||!t.classList.contains("trd"))return;const it=t.closest(".it"),cd=t.closest(".cat");if(it){const x=CATS[+it.dataset.c].items[+it.dataset.i];if(x){if(t.dataset.tx)x["_x"+t.dataset.tx]=t.open;else x._tr=t.open}}else if(cd)CATS[+cd.dataset.c]._tr=t.open},true);
 $("#cats").addEventListener("toggle",e=>{const d=e.target.closest(".cat");if(d)CATS[+d.dataset.c]._open=d.open},true);
 $("#cats").addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
