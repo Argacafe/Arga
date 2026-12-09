@@ -25,6 +25,19 @@ function asc(){var a=SITE.asc=SITE.asc||{};if(a.mus==null)a.mus=1;if(!Array.isAr
 var TRN={midnight:"نیمه‌شب کافه",rain:"باران پشت پنجره",espresso:"اسپرسوی گرم",dusk:"غروب جاز"};
 function ann(){var a=SITE.ann=SITE.ann||{};if(a.on==null)a.on=0;["fa","en","ku","from","to"].forEach(function(k){if(a[k]==null)a[k]=""});return a}
 
+/* ---------- ترتیب و گروه‌بندی کارت‌های تنظیمات ---------- */
+var ORG=[["ظاهر و قالب‌ها",["ظاهر سایت","قالب‌های سایت","قالب جدید (میز)","لوگو"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["فروش و اعلان‌ها",["تخفیف‌ها","اعلان بالای سایت","سفارش و QR میزها"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["مدیریت و پشتیبان",["آمار","ابزارهای مدیریت","دسترسی مدیران (ورود با گوگل)","دانلود سایت","نسخه‌های قبلی منو","#devCard"]]];
+function organize(){
+  var v=$("#infoView");if(!v)return;
+  [].forEach.call(v.querySelectorAll(".gh2"),function(n){n.remove()});
+  var all=[].filter.call(v.querySelectorAll(".card"),function(c){return !c.parentNode.closest(".card")}),by={};
+  all.forEach(function(c){var h=c.firstElementChild,k=c.id==="devCard"?"#devCard":(h&&h.tagName==="H2"?h.textContent.trim():"");if(k&&!by[k])by[k]=c});
+  var used=[];
+  ORG.forEach(function(g){var cs=g[1].map(function(k){return by[k]}).filter(Boolean);if(!cs.length)return;
+    var h=el("div");h.className="gh2";h.textContent=g[0];v.appendChild(h);cs.forEach(function(c){v.appendChild(c);used.push(c)})});
+  all.forEach(function(c){if(used.indexOf(c)<0)v.appendChild(c)});
+  var pc=$("#proCards");if(pc)v.appendChild(pc);
+}
 /* ---------- settings cards ---------- */
 var cardsBuilt=false;
 function buildCards(){
@@ -292,7 +305,7 @@ D.addEventListener("keydown",function(e){
 });
 var _bar=bar;bar=function(){_bar.apply(this,arguments);if(!lock){clearTimeout(tmr);tmr=setTimeout(function(){push();try{if(!dirty())BASEL=snap()}catch(e){}},300)}};
 var _render=render;render=function(){_render.apply(this,arguments);applyFilter()};
-var _ri=renderInfo;renderInfo=function(){_ri.apply(this,arguments);buildCards();fillCards()};
+var _ri=renderInfo;renderInfo=function(){_ri.apply(this,arguments);buildCards();fillCards();organize()};
 var _load=load;load=async function(){var r=await _load.apply(this,arguments);BASEL=snap();H=[BASEL];HI=0;topBar();buildFilters();buildCards();fillCards();upd();return r};
 
 /* ---------- Google login (Firebase Auth + Firestore REST) ---------- */
@@ -357,7 +370,7 @@ function buildGwCard(){
    '<div class="lbl" style="margin-top:8px">مدیرها، هر خط: ایمیل و نقش (owner، editor یا staff)</div><textarea id="gwList" rows="4" dir="ltr" placeholder="ali@gmail.com editor\nsara@gmail.com staff" style="width:100%"></textarea>'+
    '<p class="mut" style="margin:4px 0 8px;font-size:12px">owner: همه‌چیز · editor: منو و گالری · staff: فقط قیمت و موجودی. محدودیت نقش‌ها فقط توی ظاهر پنل اعمال می‌شه. چون همه با یک توکن مخزن کار می‌کنن، به کسی که واقعاً نمی‌خوای تغییر بده، دسترسی نده.</p>'+
    '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn sec sm" id="gwRules">قوانین Firestore و راهنما</button><button type="button" class="btn sm" id="gwSave">ذخیره‌ی دسترسی‌ها و توکن</button><button type="button" class="btn bad sm" id="gwDel">حذف توکن ذخیره‌شده</button></div><p id="gwMsg" class="mut" style="margin:8px 0 0;font-size:12px"></p>';
-  $("#proCards").appendChild(c);
+  $("#proCards").appendChild(c);try{organize()}catch(e){}
   var owner=function(){return($("#gwOwner").value||"").trim().toLowerCase()};
   $("#gwRules").onclick=function(){
     var o=owner();if(!/^[^@\s]+@[^@\s]+$/.test(o)){$("#gwMsg").textContent="اول ایمیل مالک رو بنویس.";return}

@@ -307,6 +307,8 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
 .lkr .nm small{display:block;color:var(--mut);font-size:11px}
 .lkr.def img{opacity:.45}
 .lkb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.gh2{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font-size:13px;font-weight:700;color:var(--mut);break-after:avoid;break-inside:avoid;column-span:all}
+.gh2::after{content:"";flex:1;height:1px;background:var(--line,#ddd)}
 </style>
 </head>
 <body>
@@ -465,6 +467,7 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
         <input type="file" id="lockFile" accept="image/*" class="hide">
       </div>
       <p class="mut" id="lockHelp" style="margin:0 0 8px;font-size:12px">وقتی مشتری روی عکس یک آیتم انگشت نگه می‌داره، عکس قفل نشون داده می‌شه. این‌جا برای هر آیتم می‌تونی یک عکس جدا بذاری؛ آیتمی که عکس نداشته باشه، عکس عمومی بالا رو نشون می‌ده.</p>
+      <div id="lockAddRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px"><button type="button" class="btn sec sm" id="lockAdd">افزودن عکس از گالری گوشی/کامپیوتر</button><span class="mut" id="lockAddN" style="font-size:12px"></span><input type="file" id="lockAddFile" accept="image/*" multiple class="hide"></div>
       <div id="lockMgr"></div>
     </div>
     <div class="card">
@@ -1094,7 +1097,7 @@ async function lockLib(){
   if(!LOCKLIB){LOCKLIB=[];try{const r=await fetch("images/locks/list.json?"+Date.now());if(r.ok)LOCKLIB=(await r.json()).filter(x=>typeof x==="string")}catch(e){}}
   const set=new Set(LOCKLIB);
   CATS.forEach(c=>c.items.forEach(i=>{if(i.lk)set.add(i.lk)}));if(SITE.lockImg)set.add(SITE.lockImg);
-  Object.keys(PENDING).forEach(k=>{if(/^images\/lock-/.test(k))set.add(k)});
+  (SITE.lockLib||[]).forEach(x=>set.add(x));Object.keys(PENDING).forEach(k=>{if(/^images\/lock-/.test(k))set.add(k)});
   return [...set];
 }
 async function lockJpeg(file){
@@ -1120,7 +1123,7 @@ async function lockPicker(cur,title,canClear,done){
 }
 function renderLockMgr(){
   const m=document.getElementById("lockMgr"),h=document.getElementById("lockHelp");if(!m)return;
-  const on=SITE.lock!==0;m.style.display=on?"":"none";if(h)h.style.display=on?"":"none";if(!on)return;
+  const on=SITE.lock!==0;m.style.display=on?"":"none";if(h)h.style.display=on?"":"none";{const r=document.getElementById("lockAddRow");if(r)r.style.display=on?"flex":"none"}if(!on)return;
   const gl=SITE.lockImg?src_(SITE.lockImg):"",open=new Set([...m.querySelectorAll("details[open]")].map(d=>d.dataset.c));
   m.innerHTML=CATS.map((c,ci)=>{const its=c.items.map((it,ii)=>({it,ii})).filter(x=>x.it.n);if(!its.length)return"";const n=its.filter(x=>x.it.lk).length;
    return '<details class="trd" data-c="'+ci+'"'+(open.has(String(ci))?" open":"")+'><summary>'+esc(c.e||"")+" "+esc(c.t||"")+(n?' <span class="mut">('+n+' عکس مخصوص)</span>':"")+'</summary>'+
@@ -1136,6 +1139,10 @@ document.getElementById("lockMgr").addEventListener("click",e=>{
   if(e.target.closest("[data-lkrm]")){it.lk="";done()}
   else if(e.target.closest("[data-lkset]"))lockPicker(it.lk,"عکس قفل «"+it.n+"»",true,v=>{it.lk=v;done()});
 });
+$("#lockAdd").onclick=()=>$("#lockAddFile").click();
+$("#lockAddFile").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;let n=0;SITE.lockLib=SITE.lockLib||[];
+  for(const f of fs){const d=await lockJpeg(f);if(!d)continue;const p=newPath("lock");PENDING[p]=d;SITE.lockLib.push(p);n++}
+  if(n){bar();toast(n+" عکس به گالری قفل اضافه شد.");$("#lockAddN").textContent=n+" عکس جدید اضافه شد؛ برای ثبت نهایی ذخیره و منتشر کن."}else toast("عکسی انتخاب نشد یا فایل عکس نبود.","err")});
 $("#lockGal").onclick=()=>lockPicker(SITE.lockImg,"عکس عمومی قفل راست‌کلیک",false,v=>{SITE.lockImg=v;bar();renderInfo()});
 $("#lockFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const d=await wideJpeg(f);if(!d)return;const p=newPath("lock");PENDING[p]=d;SITE.lockImg=p;bar();renderInfo()});
 $("#lockDel").onclick=()=>{SITE.lockImg="";bar();renderInfo()};
@@ -1556,6 +1563,6 @@ if(TOKEN)load().catch(e=>{
 else showLogin();
 </script>
 <script src="qr.js"></script>
-<script src="admin-pro.js?v=4"></script>
+<script src="admin-pro.js?v=5"></script>
 </body>
 </html>
