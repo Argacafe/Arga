@@ -26,20 +26,45 @@ var TRN={midnight:"نیمه‌شب کافه",rain:"باران پشت پنجره"
 function ann(){var a=SITE.ann=SITE.ann||{};if(a.on==null)a.on=0;["fa","en","ku","from","to"].forEach(function(k){if(a[k]==null)a[k]=""});return a}
 
 /* ---------- ترتیب و گروه‌بندی کارت‌های تنظیمات ---------- */
-var ORG=[["لوگو",["لوگو"]],["ظاهر و قالب‌ها",["ظاهر سایت","قالب‌های سایت","قالب جدید (میز)"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["فروش و سفارش",["تخفیف‌ها","سفارش و QR میزها"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["مدیریت: اعلان، آمار و ابزارها",["اعلان بالای سایت","آمار","ابزارهای مدیریت","دسترسی مدیران (ورود با گوگل)"]],["پشتیبان و پیشرفته",["دانلود سایت","نسخه‌های قبلی منو","#devCard"]]];
+var MG=["اعلان بالای سایت","آمار","ابزارهای مدیریت","دسترسی مدیران (ورود با گوگل)","تخفیف‌ها","سفارش و QR میزها","دانلود سایت","نسخه‌های قبلی منو","#devCard"];
+var ORG=[["لوگو",["لوگو"]],["قالب‌ها و ظاهر",["#tplCard"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["مدیریت و ابزارها",["#mgmtCard"]]];
+function cardKey(c){var h=c.firstElementChild;return c.id==="devCard"?"#devCard":(c.id==="tplCard"||c.id==="mgmtCard"?"#"+c.id:(h&&h.tagName==="H2"?h.textContent.trim():""))}
+function foldCard(c){if(c.dataset.fold)return;c.dataset.fold=1;c.classList.add("fold","shut");var t=c.firstElementChild;if(!t)return;t.setAttribute("role","button");t.tabIndex=0;
+  var f=function(){c.classList.toggle("shut")};t.addEventListener("click",f);t.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})}
+function sect(title){var d=el("details");d.className="trd tsec";var s=el("summary");s.textContent=title;d.appendChild(s);return d}
+function buildTpl(v){
+  if($("#tplCard")||!$("#tpR")||!$("#tbPv"))return;
+  var tb=$("#tbPv").closest(".card"),pro=$("#tpR").closest(".card"),ap=null;
+  [].forEach.call(v.querySelectorAll(".card"),function(c){if(c.firstElementChild&&c.firstElementChild.textContent.trim()==="ظاهر سایت")ap=c});
+  var card=el("div","card");card.id="tplCard";var h=el("h2");h.textContent="قالب‌ها و ظاهر";card.appendChild(h);
+  var ds=[].filter.call(pro.children,function(x){return x.tagName==="DETAILS"});
+  var s0=sect("قالب اولیه برای بازدیدکننده‌ها"),s1=sect("ظاهر کلی سایت (فونت و رنگ)"),s2=sect("قالب میز"),s3=sect("قالب ASCII Art");
+  if(ds[0]){[].slice.call(ds[0].children,1).forEach(function(x){s0.appendChild(x)})}
+  if(ap){[].slice.call(ap.children,1).forEach(function(x){s1.appendChild(x)})}
+  [].slice.call(tb.children,1).forEach(function(x){s2.appendChild(x)});
+  ds.slice(1).forEach(function(d){var t=d.firstElementChild,w=el("details");w.className="trd";var sm=el("summary");sm.innerHTML=t.innerHTML.replace(/^ASCII Art:\s*/,"");w.appendChild(sm);[].slice.call(d.children,1).forEach(function(x){w.appendChild(x)});s3.appendChild(w)});
+  [s0,s1,s2,s3].forEach(function(x){card.appendChild(x)});
+  v.appendChild(card);
+  [tb,pro,ap].forEach(function(x){if(x&&x.parentNode)x.parentNode.removeChild(x)});
+}
+function buildMg(v){
+  var m=$("#mgmtCard");if(!m){m=el("div","card");m.id="mgmtCard";var h=el("h2");h.textContent="مدیریت و ابزارها";m.appendChild(h);v.appendChild(m)}
+  var by={};[].forEach.call(v.querySelectorAll(".card"),function(c){if(c!==m){var k=cardKey(c);if(k&&!by[k])by[k]=c}});
+  MG.forEach(function(k){var c=by[k];if(c&&c.parentNode!==m){c.classList.add("mgsec");m.appendChild(c);foldCard(c)}});
+}
 function organize(){
   var v=$("#infoView");if(!v)return;
+  try{buildTpl(v)}catch(e){}buildMg(v);
   [].forEach.call(v.querySelectorAll(".gh2"),function(n){n.remove()});
   var all=[].filter.call(v.querySelectorAll(".card"),function(c){return !c.parentNode.closest(".card")}),by={};
-  all.forEach(function(c){var h=c.firstElementChild,k=c.id==="devCard"?"#devCard":(h&&h.tagName==="H2"?h.textContent.trim():"");if(k&&!by[k])by[k]=c});
+  all.forEach(function(c){var k=cardKey(c);if(k&&!by[k])by[k]=c});
   var used=[];
   ORG.forEach(function(g){var cs=g[1].map(function(k){return by[k]}).filter(Boolean);if(!cs.length)return;
-    var h=el("div");h.className="gh2";h.textContent=g[0];v.appendChild(h);
-    cs.forEach(function(c){v.appendChild(c);used.push(c);
-      if(g[0]==="ظاهر و قالب‌ها"&&c.firstElementChild.textContent.trim()!=="ظاهر سایت"&&!c.dataset.fold){c.dataset.fold=1;c.classList.add("fold","shut");var t=c.firstElementChild;t.setAttribute("role","button");t.tabIndex=0;
-        var f=function(){c.classList.toggle("shut")};t.addEventListener("click",f);t.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})}})});
+    if(cs.length>1){var h=el("div");h.className="gh2";h.textContent=g[0];v.appendChild(h)}
+    cs.forEach(function(c){v.appendChild(c);used.push(c)})});
   all.forEach(function(c){if(used.indexOf(c)<0)v.appendChild(c)});
   var pc=$("#proCards");if(pc)v.appendChild(pc);
+  var m=$("#mgmtCard");if(m)foldCard(m);var t=$("#tplCard");if(t)foldCard(t);
 }
 /* ---------- settings cards ---------- */
 var cardsBuilt=false;
