@@ -38,12 +38,12 @@ function buildCards(){
     '<label class="tg2"><span>قالب میز</span><input type="radio" name="tpl" value="table"></label>'+
     '<label class="tg2"><span>ASCII Art</span><input type="radio" name="tpl" value="ascii"></label></div>'+
    '<p class="mut" style="margin:0 0 12px;font-size:12px">هر بازدیدکننده می‌تونه از منوی کنار اسم بالای سایت قالب دلخواهش رو انتخاب کنه. این‌جا فقط مشخص می‌شه کسایی که هنوز انتخاب نکردن، سایت رو با کدوم قالب ببینن. تغییر قالب هیچ اطلاعاتی رو پاک نمی‌کنه.</p>'+
-   '<div class="lbl" style="margin-top:10px">موسیقی قالب ASCII Art (Lo-fi Jazz)</div>'+
+   '<details class="trd"><summary>موسیقی قالب ASCII Art (Lo-fi Jazz)</summary>'+
    '<label class="tg2"><span>نمایش دکمه‌ی موسیقی</span><input type="checkbox" id="amOn"></label>'+
    '<div id="amT" style="display:flex;flex-direction:column;gap:6px;margin:6px 0"></div>'+
    '<div class="lbl">موسیقی پیش‌فرض</div><select id="amDef"></select>'+
    '<div class="lbl" style="margin-top:8px">میزان صدای اولیه <span id="amVV" class="mut"></span></div><input id="amVol" type="range" min="0" max="100" step="5" style="width:100%">'+
-   '<p class="mut" style="margin:6px 0 0;font-size:12px">موسیقی‌ها اورجینال و بدون کلام هستن و با کد ساخته می‌شن، پس مشکل حق نشر ندارن. موسیقی به‌صورت پیش‌فرض خاموشه و فقط با زدن دکمه‌ی پخش شروع می‌شه. با ▶ می‌تونی همین‌جا گوش بدی.</p></div>'+
+   '<p class="mut" style="margin:6px 0 0;font-size:12px">موسیقی‌ها اورجینال و بدون کلام هستن و با کد ساخته می‌شن، پس مشکل حق نشر ندارن. موسیقی به‌صورت پیش‌فرض خاموشه و فقط با زدن دکمه‌ی پخش شروع می‌شه. با ▶ می‌تونی همین‌جا گوش بدی.</p></details></div>'+
   '<div class="card"><h2>تخفیف‌ها</h2>'+
    '<label class="tg2"><span>تخفیف ورود با گوگل</span><input type="checkbox" id="pdOn"></label>'+
    '<div class="lbl">درصد تخفیف ورود با گوگل</div><input id="pdPct" type="number" min="1" max="60" inputmode="numeric" dir="ltr" style="margin-bottom:10px">'+

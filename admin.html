@@ -382,6 +382,7 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       </style>
       <div id="tbPv"><img class="bgi" id="tbPvBg" alt=""><div class="fb" style="top:0;height:34px;line-height:34px" id="tbPvTop">بالای صفحه: آیتم‌ها</div><div class="fb" style="bottom:0;height:18px;line-height:18px">پایین صفحه: جمع سفارش</div></div>
       <p class="mut" id="tbCap" style="margin:0 0 8px;text-align:center;font-size:12px"></p>
+      <details class="trd"><summary>ناحیه‌های ممنوع (جاهایی که آیتم‌ها نمی‌افتن)</summary>
       <div class="lbl">جاهایی که نباید چیزی روشون بیفته</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px">
         <button type="button" class="btn sec sm" id="tbZAdd">ناحیه‌ی جدید</button>
@@ -389,13 +390,17 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
         <button type="button" class="btn sec sm" id="tbZDef">برگردوندن به حالت اول</button>
       </div>
       <p class="mut" style="margin:0 0 12px;font-size:12px">این مستطیل‌های قرمز جاهایی‌ان که آیتم‌ها نمی‌افتن روشون، مثلاً جای گوشی یا گلدون. با انگشتت هر کدوم رو بکش و جابه‌جاش کن، با مربع گوشه‌ی پایینش هم بزرگ و کوچیکش کن. اگه لازمش نداری، با ✕ پاکش کن. پیش‌فرض فقط جای گوشی توی عکس اصلی علامت خورده.</p>
+      </details>
+      <details class="trd"><summary>اندازه‌ی آیتم‌ها و جای شروع میز</summary>
       <div class="lbl">اندازه‌ی آیتم‌ها <span id="tbSzV" class="mut"></span></div>
       <p class="mut" style="margin:0 0 4px;font-size:12px">هرچی بیشتر باشه آیتم‌ها درشت‌تر می‌شن و کنار هم جمع می‌شن، جلوی میز کمی بزرگ‌تر و عقب میز کمی کوچیک‌تر. اگه خیلی درشت باشن، خودکار یه کم کوچیک می‌شن تا دست‌کم ۵ آیتم جا بشه. تغییرش رو همین بالا می‌بینی.</p>
       <input type="range" id="tbSz" min="60" max="400" step="5" style="width:100%;margin:2px 0 12px">
       <div class="lbl">میز از کجای عکس شروع بشه؟ <span id="tbTopV" class="mut"></span></div>
       <input type="range" id="tbTop" min="20" max="80" step="1" style="width:100%;margin:2px 0 4px">
       <p class="mut" style="margin:0 0 12px;font-size:12px">آیتم‌ها فقط پایین‌تر از این خط زرد روی میز می‌افتن. اگه عکس خودت رو گذاشتی، خط رو بذار روی لبه‌ی بالای میز.</p>
+      </details>
       <label class="tg2"><span>اسم هر آیتم زیرش نوشته بشه</span><input type="checkbox" id="tbLb"></label>
+      <details class="trd"><summary>عکس پس‌زمینه</summary>
       <div class="lbl" style="margin-top:6px">عکس پس‌زمینه</div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px">
         <img id="tbBgPrev" alt="" style="width:52px;height:64px;object-fit:cover;border-radius:6px;background:var(--line,#eee)">
@@ -404,35 +409,42 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
         <input type="file" id="tbBgFile" accept="image/*" class="hide">
       </div>
       <p class="mut" style="margin:0 0 10px;font-size:12px">بهتره عکس عمودی باشه، مثل عکسی که با گوشی می‌گیری، و میز توی نیمه‌ی پایینش باشه. با عکس خودت دیگه جای گوشیِ عکس اصلی کنار گذاشته نمی‌شه، پس هرجا لازمه خودت ناحیه‌ی قرمز بذار.</p>
+      </details>
       <button type="button" class="btn sec sm" id="tbReset">همه‌ی تنظیمات این قالب رو به حالت اول برگردون</button>
     </div>
     <div class="card">
       <h2>بازی‌ها و سرگرمی</h2>
       <div id="funBox">
+      <label class="tg2"><span>آینه (سلفی)</span><input type="checkbox" id="swMir"></label>
+      <label class="tg2"><span>بازی سودوکو</span><input type="checkbox" id="swSud"></label>
+      <label class="tg2"><span>بازی اسم و شهرت (چندنفره)</span><input type="checkbox" id="swNf"></label>
+      <label class="tg2"><span>بازی حدس نقاشی (چندنفره)</span><input type="checkbox" id="swDg"></label>
+      <label class="tg2"><span>دکمه‌ی دست‌دادن (هایلایت «قاب شما»، بالای صفحه)</span><input type="checkbox" id="swHs"></label>
+      <label class="tg2"><span>اسکرین سیور («Hold Me»)</span><input type="checkbox" id="swHint"></label>
+      <div id="hintOpts" style="display:flex;align-items:center;gap:8px;margin:0 0 12px"><span class="mut" style="flex:1">بعد از چند ثانیه بی‌حرکتی بیاید؟</span><input id="hintSec" type="number" inputmode="numeric" min="5" max="600" dir="ltr" style="width:84px;text-align:center"><span class="mut">ثانیه</span></div>
+      <label class="tg2"><span>Seesaw Tilt</span><input type="checkbox" id="swSeesaw"></label>
+      <label class="tg2"><span>افکت مخفی (نگه داشتن دکمه‌ی قلب پایین)</span><input type="checkbox" id="swEgg"></label>
+      <details class="trd"><summary>شکل و ترتیب دکمه‌ی تاس</summary>
       <div class="lbl" style="margin-top:6px">شکل دکمه‌ی کنار «رزرو»</div>
       <div id="icPick" style="display:flex;gap:8px;margin:0 0 12px">
         <button type="button" data-ic="0" class="btn sec" style="padding:8px 14px" aria-label="تاس"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.2"/><g fill="currentColor" stroke="none"><circle cx="8.6" cy="8.6" r="1.35"/><circle cx="15.4" cy="8.6" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="8.6" cy="15.4" r="1.35"/><circle cx="15.4" cy="15.4" r="1.35"/></g></svg></button>
         <button type="button" data-ic="1" class="btn sec" style="padding:8px 14px" aria-label="آینه"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9.3" rx="6.3" ry="7"/><path d="M8.9 7.4a3.7 3.7 0 0 1 2.3-2" stroke-width="1.6"/><path d="M12 16.3v4.4M9 21h6"/></svg></button>
       </div>
-      <label class="tg2"><span>آینه (سلفی)</span><input type="checkbox" id="swMir"></label>
-      <label class="tg2"><span>بازی سودوکو</span><input type="checkbox" id="swSud"></label>
       <p class="mut" style="margin:0 0 10px;font-size:12px">اگر چند مورد فعال باشد، با زدن دکمه پنجره‌ی انتخاب باز می‌شود. اگر فقط یکی فعال باشد، دکمه مستقیم همان را باز می‌کند. اگر همه خاموش باشند، دکمه از صفحه برداشته می‌شود.</p>
       <div class="lbl" style="margin-top:6px">ترتیب نمایش در منوی دکمه‌ی تاس</div><div id="ordList" style="margin:0 0 12px"></div>
-      <label class="tg2"><span>بازی اسم و شهرت (چندنفره)</span><input type="checkbox" id="swNf"></label>
+      </details>
+      <details class="trd"><summary>تنظیمات بازی اسم و شهرت</summary>
       <div id="nfOpts" style="margin:0 0 12px"><div class="lbl">آدرس سرور بازی (Worker)</div><input id="nfApi" dir="ltr" placeholder="https://arga-game.xxx.workers.dev"><p class="mut" style="margin:4px 0 0;font-size:12px">تا این آدرس پر نشود، بازی در سایت نشان داده نمی‌شود.</p></div>
       <details class="trd" id="nfTxBox"><summary>متن‌های بازی اسم و شهرت</summary><p class="mut" style="margin:0 0 6px;font-size:12px">هر متنی را که بنویسی، جای متن پیش‌فرض در بازی می‌آید. خالی بگذاری، متن پیش‌فرض می‌ماند. عبارت‌های داخل آکولاد مثل {n} را نگه دار، چون بازی آن‌ها را با عدد یا اسم جایگزین می‌کند.</p><div id="nfTxList"></div><button type="button" class="btn sec sm" id="nfTxReset" style="margin:8px 0">بازگرداندن همه‌ی متن‌ها به پیش‌فرض</button></details>
-      <label class="tg2"><span>بازی حدس نقاشی (چندنفره)</span><input type="checkbox" id="swDg"></label>
+      </details>
+      <details class="trd"><summary>تنظیمات بازی حدس نقاشی</summary>
       <div id="dgOpts" style="margin:0 0 12px"><div class="lbl">آدرس بازی حدس نقاشی</div><input id="dgUrl" dir="ltr" placeholder="https://neghashi.werya68.workers.dev"><p class="mut" style="margin:4px 0 0;font-size:12px">خالی بماند، آدرس پیش‌فرض بازی استفاده می‌شود. با خاموش کردن کلید، گزینه‌ی «حدس نقاشی» از منوی دکمه‌ی تاس برداشته می‌شود.</p>
         <div class="lbl" style="margin-top:12px">کلمات بازی <span id="dgWc" class="mut"></span></div>
         <textarea id="dgWords" rows="8" style="width:100%;font-family:inherit;direction:rtl" placeholder="هر خط یک کلمه"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn" id="dgWLoad">بارگذاری</button><button type="button" class="btn" id="dgWSave">ذخیره کلمات</button><button type="button" class="btn" id="dgWReset">برگشت به پیش‌فرض</button></div>
         <p class="mut" id="dgWMsg" style="margin:4px 0 0;font-size:12px">هر خط یک کلمه (۲ تا ۲۴ حرف، حداقل ۱۰ کلمه). ذخیره‌ی کلمات فوری روی بازی اعمال می‌شود و نیازی به دکمه‌ی ذخیره‌ی بالای صفحه نیست.</p></div>
+      </details>
       </div>
-      <label class="tg2"><span>دکمه‌ی دست‌دادن (هایلایت «قاب شما»، بالای صفحه)</span><input type="checkbox" id="swHs"></label>
-      <label class="tg2"><span>اسکرین سیور («Hold Me»)</span><input type="checkbox" id="swHint"></label>
-      <div id="hintOpts" style="display:flex;align-items:center;gap:8px;margin:0 0 12px"><span class="mut" style="flex:1">بعد از چند ثانیه بی‌حرکتی بیاید؟</span><input id="hintSec" type="number" inputmode="numeric" min="5" max="600" dir="ltr" style="width:84px;text-align:center"><span class="mut">ثانیه</span></div>
-      <label class="tg2"><span>افکت مخفی (نگه داشتن دکمه‌ی قلب پایین)</span><input type="checkbox" id="swEgg"></label>
-      <label class="tg2"><span>Seesaw Tilt</span><input type="checkbox" id="swSeesaw"></label>
     </div>
     <div class="card">
       <h2>ویژگی‌های ویژه</h2>
@@ -1481,6 +1493,6 @@ if(TOKEN)load().catch(e=>{
 else showLogin();
 </script>
 <script src="qr.js"></script>
-<script src="admin-pro.js?v=3"></script>
+<script src="admin-pro.js?v=4"></script>
 </body>
 </html>
