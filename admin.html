@@ -314,6 +314,11 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
 .fold:not(.shut)>h2::after{content:"\25B4"}
 .fold:not(.shut)>h2{margin-bottom:10px}
 .fold.shut>:not(h2){display:none!important}
+.det .g2{margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line,#e5e5e5)}
+.acts .ag{display:flex;gap:6px;flex-wrap:wrap}
+.acts .bad{margin-inline-start:auto}
+.cat>summary .ord{width:46px;flex:none;padding:4px 2px;text-align:center;font-weight:700;border-radius:8px;direction:ltr}
 </style>
 </head>
 <body>
@@ -627,7 +632,7 @@ function render(){
   $("#cats").innerHTML=CATS.map((c,ci)=>{
     const items=c.items.map((i,ii)=>({i:i,ii:ii})).filter(x=>!f||(x.i.n+x.i.d).includes(f));
     if(f&&!items.length)return"";
-    return '<details class="card cat" '+(f||c._open?"open":"")+' data-c="'+ci+'"><summary><span>'+esc(c.e)+'</span><span>'+esc(c.t)+'</span><span class="n">'+fa(c.items.length)+' آیتم</span></summary>'+
+    return '<details class="card cat" '+(f||c._open?"open":"")+' data-c="'+ci+'"><summary><input class="ord" type="number" min="1" max="'+CATS.length+'" value="'+(ci+1)+'" data-ord="'+ci+'" inputmode="numeric" aria-label="شماره‌ی ترتیب دسته"><span>'+esc(c.t)+'</span><span class="n">'+fa(c.items.length)+' آیتم</span></summary>'+
       catPanel(c)+items.map(x=>itemHtml(ci,x.ii,x.i)).join("")+
       '<button class="add" data-add="'+ci+'">آیتم جدید</button></details>'}).join("");
   fillScope();bar();
@@ -665,10 +670,11 @@ function itemHtml(ci,ii,i){
    '<div class="l-ku"><div class="lbl">توضیحات کوردی</div><input data-f="kd" value="'+esc(i.kd||"")+'"></div></details>'+
    '<div class="g2"><div><div class="lbl">برچسب (مثلاً جدید)</div><input data-f="tag" list="tags" maxlength="20" value="'+esc(i.tag)+'"></div>'+
    '<div><div class="lbl">قیمت قبلی (خط‌خورده)</div><input data-f="old" class="pr" style="width:100%" inputmode="decimal" dir="ltr" value="'+esc(i.old||"")+'"></div></div>'+
-   '<div style="width:90px"><div class="lbl">ایموجی</div><input data-f="e" value="'+esc(i.e)+'" placeholder="'+esc(c.e)+'" style="text-align:center"></div>'+
-   '<div class="lbl" style="margin:6px 0 2px">ساعت نمایش (اختیاری، مثل 08:00-12:00 به وقت تهران)</div><input data-f="sch" dir="ltr" placeholder="08:00-12:00" maxlength="11" value="'+esc(i.sch||"")+'">'+
-   '<div class="row"><button class="btn sec sm" data-photo>'+(i.photo?"تغییر عکس":"افزودن عکس")+'</button>'+(i.photo?'<button class="btn sec sm" data-rmphoto>حذف عکس</button>':"")+
-   '<button class="btn sec sm" data-dup>کپی</button><button class="btn sec sm" data-up>بالاتر</button><button class="btn sec sm" data-down>پایین‌تر</button><button class="btn bad sm" data-del>حذف</button></div></div>':"")+'</div>';
+   '<div class="g2"><div><div class="lbl">ایموجی</div><input data-f="e" value="'+esc(i.e)+'" placeholder="'+esc(c.e)+'" style="text-align:center"></div>'+
+   '<div><div class="lbl">ساعت نمایش (مثل 08:00-12:00)</div><input data-f="sch" dir="ltr" placeholder="08:00-12:00" maxlength="11" value="'+esc(i.sch||"")+'"></div></div>'+
+   '<div class="acts"><span class="ag"><button class="btn sec sm" data-photo>'+(i.photo?"تغییر عکس":"افزودن عکس")+'</button>'+(i.photo?'<button class="btn sec sm" data-rmphoto>حذف عکس</button>':"")+'</span>'+
+   '<span class="ag"><button class="btn sec sm" data-dup>کپی</button><button class="btn sec sm" data-up>بالاتر</button><button class="btn sec sm" data-down>پایین‌تر</button></span>'+
+   '<button class="btn bad sm" data-del>حذف</button></div></div>':"")+'</div>';
 }
 function bar(){
   const d=dirty();$("#save").disabled=!d;
@@ -1146,6 +1152,12 @@ document.getElementById("lockMgr").addEventListener("click",e=>{
   if(e.target.closest("[data-lkrm]")){it.lk="";done()}
   else if(e.target.closest("[data-lkset]"))lockPicker(it.lk,"عکس قفل «"+it.n+"»",true,v=>{it.lk=v;done()});
 });
+$("#cats").addEventListener("click",e=>{if(e.target.closest("[data-ord]")){e.stopPropagation();e.preventDefault()}},true);
+$("#cats").addEventListener("keydown",e=>{if(e.target.closest("[data-ord]")){e.stopPropagation();if(e.key==="Enter"){e.preventDefault();e.target.blur()}}},true);
+$("#cats").addEventListener("change",e=>{const o=e.target.closest("[data-ord]");if(!o)return;e.stopPropagation();
+  const from=+o.dataset.ord;let to=Math.round(+o.value)-1;if(isNaN(to))to=from;to=Math.max(0,Math.min(CATS.length-1,to));
+  if(to!==from){const c=CATS.splice(from,1)[0];c._open=true;CATS.splice(to,0,c)}render();
+  const d=$('#cats .cat[data-c="'+to+'"]');if(d&&d.scrollIntoView)d.scrollIntoView({block:"nearest"})},true);
 $("#lockAdd").onclick=()=>$("#lockAddFile").click();
 $("#lockAddFile").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;let n=0;SITE.lockLib=SITE.lockLib||[];
   for(const f of fs){const d=await lockJpeg(f);if(!d)continue;const p=newPath("lock");PENDING[p]=d;SITE.lockLib.push(p);n++}
