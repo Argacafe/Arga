@@ -407,12 +407,8 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       <button type="button" class="btn sec sm" id="tbReset">همه‌ی تنظیمات این قالب رو به حالت اول برگردون</button>
     </div>
     <div class="card">
-      <h2>ویژگی‌های ویژه</h2>
-      <label class="tg2"><span>زبان انگلیسی</span><input type="checkbox" id="swEn"></label>
-      <label class="tg2"><span>زبان کوردی (سورانی)</span><input type="checkbox" id="swKu"></label>
-      <label class="tg2 l-en"><span>کلاه‌برداری (ارزآوری)</span><input type="checkbox" id="swFx"></label>
-      <p class="mut l-en" style="margin:0 0 10px;font-size:12px">وقتی فعال باشد و زبان سایت روی انگلیسی باشد، ۳۰٪ به همه‌ی قیمت‌ها اضافه می‌شود. قیمت فارسی و کوردی تغییری نمی‌کند.</p>
-      <details class="trd" id="funBox"><summary style="direction:ltr;text-align:left;font-weight:700;font-size:15px;color:var(--ink)">Fun Box</summary>
+      <h2>بازی‌ها و سرگرمی</h2>
+      <div id="funBox">
       <div class="lbl" style="margin-top:6px">شکل دکمه‌ی کنار «رزرو»</div>
       <div id="icPick" style="display:flex;gap:8px;margin:0 0 12px">
         <button type="button" data-ic="0" class="btn sec" style="padding:8px 14px" aria-label="تاس"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4.2"/><g fill="currentColor" stroke="none"><circle cx="8.6" cy="8.6" r="1.35"/><circle cx="15.4" cy="8.6" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="8.6" cy="15.4" r="1.35"/><circle cx="15.4" cy="15.4" r="1.35"/></g></svg></button>
@@ -431,10 +427,19 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
         <textarea id="dgWords" rows="8" style="width:100%;font-family:inherit;direction:rtl" placeholder="هر خط یک کلمه"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn" id="dgWLoad">بارگذاری</button><button type="button" class="btn" id="dgWSave">ذخیره کلمات</button><button type="button" class="btn" id="dgWReset">برگشت به پیش‌فرض</button></div>
         <p class="mut" id="dgWMsg" style="margin:4px 0 0;font-size:12px">هر خط یک کلمه (۲ تا ۲۴ حرف، حداقل ۱۰ کلمه). ذخیره‌ی کلمات فوری روی بازی اعمال می‌شود و نیازی به دکمه‌ی ذخیره‌ی بالای صفحه نیست.</p></div>
-      </details>
+      </div>
       <label class="tg2"><span>دکمه‌ی دست‌دادن (هایلایت «قاب شما»، بالای صفحه)</span><input type="checkbox" id="swHs"></label>
       <label class="tg2"><span>اسکرین سیور («Hold Me»)</span><input type="checkbox" id="swHint"></label>
       <div id="hintOpts" style="display:flex;align-items:center;gap:8px;margin:0 0 12px"><span class="mut" style="flex:1">بعد از چند ثانیه بی‌حرکتی بیاید؟</span><input id="hintSec" type="number" inputmode="numeric" min="5" max="600" dir="ltr" style="width:84px;text-align:center"><span class="mut">ثانیه</span></div>
+      <label class="tg2"><span>افکت مخفی (نگه داشتن دکمه‌ی قلب پایین)</span><input type="checkbox" id="swEgg"></label>
+      <label class="tg2"><span>Seesaw Tilt</span><input type="checkbox" id="swSeesaw"></label>
+    </div>
+    <div class="card">
+      <h2>ویژگی‌های ویژه</h2>
+      <label class="tg2"><span>زبان انگلیسی</span><input type="checkbox" id="swEn"></label>
+      <label class="tg2"><span>زبان کوردی (سورانی)</span><input type="checkbox" id="swKu"></label>
+      <label class="tg2 l-en"><span>کلاه‌برداری (ارزآوری)</span><input type="checkbox" id="swFx"></label>
+      <p class="mut l-en" style="margin:0 0 10px;font-size:12px">وقتی فعال باشد و زبان سایت روی انگلیسی باشد، ۳۰٪ به همه‌ی قیمت‌ها اضافه می‌شود. قیمت فارسی و کوردی تغییری نمی‌کند.</p>
       <label class="tg2"><span>قفل راست‌کلیک</span><input type="checkbox" id="swLock"></label>
       <div id="lockOpts" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px">
         <img id="lockPrev" alt="" style="width:64px;height:40px;object-fit:cover;border-radius:6px;background:var(--line,#eee)">
@@ -444,8 +449,6 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
         <input type="file" id="lockFile" accept="image/*" class="hide">
       </div>
       <label class="tg2"><span>متن «Made By AI: An Idiot» پایین صفحه</span><input type="checkbox" id="swFoot"></label>
-      <label class="tg2"><span>افکت مخفی (نگه داشتن دکمه‌ی قلب پایین)</span><input type="checkbox" id="swEgg"></label>
-      <label class="tg2"><span>Seesaw Tilt</span><input type="checkbox" id="swSeesaw"></label>
       <p class="mut" style="margin:10px 0 4px">در صورت خرید لایسنس</p>
       <button type="button" class="lic" id="licLine" tabindex="-1"></button>
     </div>
