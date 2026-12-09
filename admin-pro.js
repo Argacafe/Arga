@@ -26,9 +26,9 @@ var TRN={midnight:"نیمه‌شب کافه",rain:"باران پشت پنجره"
 function ann(){var a=SITE.ann=SITE.ann||{};if(a.on==null)a.on=0;["fa","en","ku","from","to"].forEach(function(k){if(a[k]==null)a[k]=""});return a}
 
 /* ---------- ترتیب و گروه‌بندی کارت‌های تنظیمات ---------- */
-var MG=["اعلان بالای سایت","آمار","ابزارهای مدیریت","دسترسی مدیران (ورود با گوگل)","تخفیف‌ها","سفارش و QR میزها","دانلود سایت","نسخه‌های قبلی منو","#devCard"];
-var ORG=[["لوگو",["لوگو"]],["قالب‌ها و ظاهر",["#tplCard"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["مدیریت و ابزارها",["#mgmtCard"]]];
-function cardKey(c){var h=c.firstElementChild;return c.id==="devCard"?"#devCard":(c.id==="tplCard"||c.id==="mgmtCard"?"#"+c.id:(h&&h.tagName==="H2"?h.textContent.trim():""))}
+var MG=["اعلان بالای سایت","آمار","ابزارهای مدیریت","دسترسی مدیران (ورود با گوگل)","تخفیف‌ها","سفارش و QR میزها","نسخه‌های قبلی منو","#devCard"];
+var ORG=[["لوگو",["لوگو"]],["قالب‌ها و ظاهر",["#tplCard"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["دانلود و چاپ",["#dlCard"]],["مدیریت و ابزارها",["#mgmtCard"]]];
+function cardKey(c){var h=c.firstElementChild;return c.id==="devCard"?"#devCard":(c.id==="tplCard"||c.id==="mgmtCard"||c.id==="dlCard"?"#"+c.id:(h&&h.tagName==="H2"?h.textContent.trim():""))}
 function foldCard(c){if(c.dataset.fold)return;c.dataset.fold=1;c.classList.add("fold","shut");var t=c.firstElementChild;if(!t)return;t.setAttribute("role","button");t.tabIndex=0;
   var f=function(){c.classList.toggle("shut")};t.addEventListener("click",f);t.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})}
 function sect(title){var d=el("details");d.className="trd tsec";var s=el("summary");s.textContent=title;d.appendChild(s);return d}

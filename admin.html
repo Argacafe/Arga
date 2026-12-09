@@ -323,6 +323,10 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
 .mgsec{border:0!important;border-top:1px solid var(--line,#ddd)!important;box-shadow:none!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;padding:10px 0!important;margin:0!important}
 .mgsec>h2{font-size:15px}
 .tsec{margin:8px 0}.tsec>summary{font-weight:700;font-size:14px;color:var(--ink)}
+.dlrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;padding:16px 8px;border:1px solid var(--line,#ddd);border-radius:18px;background:var(--card,#fff);color:var(--ink,#222);font:inherit;font-weight:700;font-size:13px;line-height:1.5;text-align:center;cursor:pointer}
+.dlt svg{width:76px;height:76px;color:var(--accent,#1e7a56)}
+.dlt:active{transform:scale(.98)}.dlt:disabled{opacity:.6;cursor:default}
 </style>
 </head>
 <body>
@@ -496,13 +500,12 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       <p class="mut" style="margin:10px 0 4px">در صورت خرید لایسنس</p>
       <button type="button" class="lic" id="licLine" tabindex="-1"></button>
     </div>
-    <div class="card">
-      <h2>دانلود سایت</h2>
-      <div style="display:grid;gap:10px">
-        <button type="button" class="btn" id="zipBtn">دانلود نسخه‌ی کامل سایت (ZIP)</button>
-        <button type="button" class="btn" id="pdfBtn">منوی کاغذی برای چاپ (A4 / PDF)</button>
-        <label class="tg2"><span>افزودنی‌ها هم در منوی کاغذی چاپ شوند</span><input type="checkbox" id="pdfExtra"></label>
+    <div class="card" id="dlCard">
+      <div class="dlrow">
+        <button type="button" class="dlt" id="zipBtn"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 6h38l10 10v40a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><rect x="18" y="6" width="24" height="17" rx="1.5"/><rect x="34" y="9.5" width="5" height="10" fill="currentColor" stroke="none"/><rect x="15" y="34" width="34" height="24" rx="2"/><path d="M22 42h20M22 49h13"/></svg><span class="lb">دانلود سایت (ZIP)</span></button>
+        <button type="button" class="dlt" id="pdfBtn"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 4h28l10 10v44a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M42 4v10h10"/><path d="M20 22h14"/><path d="M20 31h16M42 31h3M20 39h16M42 39h3M20 47h16M42 47h3"/></svg><span class="lb">منوی کاغذی (چاپ A4 / PDF)</span></button>
       </div>
+      <label class="tg2" style="margin-top:12px"><span>افزودنی‌ها هم در منوی کاغذی چاپ شوند</span><input type="checkbox" id="pdfExtra"></label>
     </div>
     <div class="card" id="devCard">
       <details id="devBox">
@@ -1367,9 +1370,9 @@ function makeZip(files){
 }
 const b64u8=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 $("#zipBtn").onclick=async()=>{
-  const btn=$("#zipBtn"),t0=btn.textContent;btn.disabled=true;
+  const btn=$("#zipBtn"),lab=btn.querySelector(".lb")||btn,t0=lab.textContent;btn.disabled=true;
   try{
-    btn.textContent="در حال آماده‌سازی...";
+    lab.textContent="در حال آماده‌سازی...";
     const cm=await gh("/git/commits/"+HEAD).then(r=>r.json());
     const tr=await gh("/git/trees/"+cm.tree.sha+"?recursive=1").then(r=>r.json());
     const enc=new TextEncoder(),files=[],seen=new Set();
@@ -1384,7 +1387,7 @@ $("#zipBtn").onclick=async()=>{
         else if(PENDING[x.path])data=b64u8(PENDING[x.path].split(",")[1]);
         else{const b=await gh("/git/blobs/"+x.sha).then(r=>r.json());data=b64u8(b.content.replace(/\n/g,""))}
         files.push({path:x.path,data});seen.add(x.path);
-        btn.textContent="در حال آماده‌سازی... "+Math.round(++done/total*100)+"٪";
+        lab.textContent="در حال آماده‌سازی... "+Math.round(++done/total*100)+"٪";
       }
     };
     await Promise.all([work(),work(),work(),work(),work(),work()]);
@@ -1394,7 +1397,7 @@ $("#zipBtn").onclick=async()=>{
     l.href=url;l.download="arga-site.zip";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
     toast("فایل ZIP دانلود شد.","ok");
   }catch(err){toast("دانلود انجام نشد: "+(err.message||"خطا"),"err")}
-  finally{btn.disabled=false;btn.textContent=t0}
+  finally{btn.disabled=false;lab.textContent=t0}
 };
 /* ---- منوی کاغذی A4 افقی برای چاپ یا ذخیره به‌صورت PDF (بدون اینترنت قابل استفاده) ---- */
 function printHtml(withExtra){
@@ -1588,6 +1591,6 @@ if(TOKEN)load().catch(e=>{
 else showLogin();
 </script>
 <script src="qr.js"></script>
-<script src="admin-pro.js?v=8"></script>
+<script src="admin-pro.js?v=9"></script>
 </body>
 </html>
