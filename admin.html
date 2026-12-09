@@ -505,7 +505,6 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
         <button type="button" class="dlt" id="zipBtn"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 6h38l10 10v40a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><rect x="18" y="6" width="24" height="17" rx="1.5"/><rect x="34" y="9.5" width="5" height="10" fill="currentColor" stroke="none"/><rect x="15" y="34" width="34" height="24" rx="2"/><path d="M22 42h20M22 49h13"/></svg><span class="lb">دانلود سایت (ZIP)</span></button>
         <button type="button" class="dlt" id="pdfBtn"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 4h28l10 10v44a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M42 4v10h10"/><path d="M20 22h14"/><path d="M20 31h16M42 31h3M20 39h16M42 39h3M20 47h16M42 47h3"/></svg><span class="lb">منوی کاغذی (چاپ A4 / PDF)</span></button>
       </div>
-      <label class="tg2" style="margin-top:12px"><span>افزودنی‌ها هم در منوی کاغذی چاپ شوند</span><input type="checkbox" id="pdfExtra"></label>
     </div>
     <div class="card" id="devCard">
       <details id="devBox">
@@ -1459,14 +1458,12 @@ function printHtml(withExtra){
    '<div class="cols">'+body+'</div></div>'+
    '<script>'+js+'<\/script></body></html>';
 }
-try{$("#pdfExtra").checked=localStorage.getItem("arga_print_extra")!=="0"}catch(e){$("#pdfExtra").checked=true}
-$("#pdfExtra").onchange=e=>{try{localStorage.setItem("arga_print_extra",e.target.checked?"1":"0")}catch(_){}};
 $("#pdfBtn").onclick=()=>{
     window.open("print.html","_blank");return;
   if(!CATS.length){toast("منو هنوز بارگذاری نشده.","err");return}
   const w=window.open("","_blank");
   if(!w){toast("پنجره‌ی چاپ باز نشد. اجازه‌ی باز شدن پنجره (پاپ‌آپ) را بده و دوباره بزن.","err");return}
-  w.document.open();w.document.write(printHtml($("#pdfExtra").checked));w.document.close();
+  w.document.open();w.document.write(printHtml(true));w.document.close();
 };
 $("#save").onclick=async()=>{
   const bad=validate();if(bad){toast(bad,"err");render();return}
