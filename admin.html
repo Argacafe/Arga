@@ -300,16 +300,6 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
 }
 @media(max-width:560px){.ov .bars-card{display:none}.ov{margin-bottom:0}.ov .card{margin-bottom:14px;padding:12px 16px}.gauge svg{max-width:150px}.gauge b{font-size:24px;margin-top:-40px}.gauge h2{margin-bottom:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.fold>h2{cursor:pointer;display:flex;align-items:center;gap:8px;margin:0;user-select:none}
-.fold>h2::after{content:"\25BE";margin-inline-start:auto;color:var(--mut)}
-.fold:not(.shut)>h2::after{content:"\25B4"}
-.fold:not(.shut)>h2{margin-bottom:10px}
-.fold.shut>:not(h2){display:none!important}
-.foldall{display:block;margin:0 0 10px auto;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;padding:4px 2px}
-.gh{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;user-select:none;break-after:avoid;break-inside:avoid}
-.gh:first-of-type{margin-top:2px}
-.gh::after{content:"";flex:1;height:1px;background:var(--line,#ddd)}
-.gh i{font-style:normal;font-weight:400;font-size:12px}
 </style>
 </head>
 <body>
@@ -516,7 +506,6 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
 
 <div class="bar hide" id="bar"><span id="cnt"></span><button class="btn sec" id="prev">پیش‌نمایش</button><button class="btn" id="save" disabled>ذخیره و انتشار</button></div>
 <input type="file" id="photoFile" accept="image/*" class="hide">
-<input type="file" id="lkItemFile" accept="image/*" class="hide">
 <input type="file" id="storyFile" accept="image/*" class="hide">
 <datalist id="tags"><option value="جدید"><option value="پیشنهاد ویژه"><option value="پرفروش"><option value="تخفیف"></datalist>
 <div id="pv" class="hide"><div class="pvh"><span>پیش‌نمایش، هنوز منتشر نشده</span><button class="btn sec sm" id="pvClose">بستن</button></div><iframe id="pvf" sandbox="allow-scripts"></iframe></div>
@@ -543,7 +532,7 @@ let TOKEN="";try{TOKEN=localStorage.getItem("arga_admin_token")||""}catch(e){}
 let SRC="",SW="",HEAD="";
 let CATS=[],GALLERY=[],INFO={},ORIG={},EXTRA_LOCAL={},EXTRA_STORY={},SITE={font:0,accent:"#b87333",foot:1,egg:1,seesaw:1,en:1,ku:1,fx:0,lock:1,lockImg:"images/lock.jpg",lockEmoji:"😏",ic:0,mir:1,sud:1,txt:{},lic:"Sara"},PUB="",PUBID=0;
 let PENDING={},LOGOVER=0;
-let BASE="",lkTarget=null,photoTarget=null,storyTarget=null;
+let BASE="",photoTarget=null,storyTarget=null;
 
 const PAL=[["#3b2316","#9a6a47"],["#a9794f","#f0d3a8"],["#d6456f","#f8a5b8"],["#1f8fb3","#7fe0d4"],["#c9702a","#f6c27a"],["#5b8f3a","#d6e59a"],["#6b4aa0","#c9b3ee"],["#7a6a5a","#d9cbb8"]];
 const FONTS=["Vazirmatn","Shabnam","Gandom"],ACCS=["#b87333","#c0392b","#2e8b57","#2874a6","#8e44ad","#d4a017","#444444"];
@@ -569,14 +558,14 @@ function parse(src){
   GALLERY=new Function("return "+g[1])();
   INFO=new Function("return "+n[1])();
   const names=new Set();
-  CATS=menu.map(c=>({id:c.id,t:c.t,en:c.en||"",ku:c.ku||"",e:c.e,g:c.g,story:STORY[c.id]||null,items:c.items.map(a=>{names.add(a[0]);const x=a[4]||{};return{n:a[0],p:a[1],d:a[2]||"",e:a[3]||"",photo:local[a[0]]||"",off:x.off?1:0,tag:x.tag||"",old:x.old||0,en:x.en||"",ed:x.ed||"",ku:x.ku||"",kd:x.kd||"",sch:x.sch||"",lk:x.lk||""}})}));
+  CATS=menu.map(c=>({id:c.id,t:c.t,en:c.en||"",ku:c.ku||"",e:c.e,g:c.g,story:STORY[c.id]||null,items:c.items.map(a=>{names.add(a[0]);const x=a[4]||{};return{n:a[0],p:a[1],d:a[2]||"",e:a[3]||"",photo:local[a[0]]||"",off:x.off?1:0,tag:x.tag||"",old:x.old||0,en:x.en||"",ed:x.ed||"",ku:x.ku||"",kd:x.kd||"",sch:x.sch||""}})}));
   EXTRA_STORY={};for(const k in STORY)if(!CATS.some(c=>c.id===k))EXTRA_STORY[k]=STORY[k];
   EXTRA_LOCAL={};for(const k in local)if(!names.has(k))EXTRA_LOCAL[k]=local[k];
 }
 const q=s=>JSON.stringify(s);
 function serMenu(){
   return "const MENU=[\n"+CATS.map(c=>" {id:"+q(c.id)+",t:"+q(c.t)+(c.en?",en:"+q(c.en):"")+(c.ku?",ku:"+q(c.ku):"")+",e:"+q(c.e)+",g:["+c.g.map(q).join(", ")+"],items:[\n"+
-    c.items.map(i=>{const x={};if(i.off)x.off=1;if(i.tag)x.tag=i.tag;if(i.old>0)x.old=i.old;if(i.en)x.en=i.en;if(i.ed)x.ed=i.ed;if(i.ku)x.ku=i.ku;if(i.kd)x.kd=i.kd;if(i.sch)x.sch=i.sch;if(i.lk)x.lk=i.lk;const hx=Object.keys(x).length,a=[q(i.n),i.p,q(i.d)];if(i.e||hx)a.push(q(i.e||""));if(hx)a.push(JSON.stringify(x));return"  ["+a.join(", ")+"]"}).join(",\n")+"]}").join(",\n")+"\n];";
+    c.items.map(i=>{const x={};if(i.off)x.off=1;if(i.tag)x.tag=i.tag;if(i.old>0)x.old=i.old;if(i.en)x.en=i.en;if(i.ed)x.ed=i.ed;if(i.ku)x.ku=i.ku;if(i.kd)x.kd=i.kd;if(i.sch)x.sch=i.sch;const hx=Object.keys(x).length,a=[q(i.n),i.p,q(i.d)];if(i.e||hx)a.push(q(i.e||""));if(hx)a.push(JSON.stringify(x));return"  ["+a.join(", ")+"]"}).join(",\n")+"]}").join(",\n")+"\n];";
 }
 function serLocal(){
   const o={};CATS.forEach(c=>c.items.forEach(i=>{if(i.photo)o[i.n]=i.photo}));
@@ -641,7 +630,6 @@ function itemHtml(ci,ii,i){
    '<div style="width:90px"><div class="lbl">ایموجی</div><input data-f="e" value="'+esc(i.e)+'" placeholder="'+esc(c.e)+'" style="text-align:center"></div>'+
    '<div class="lbl" style="margin:6px 0 2px">ساعت نمایش (اختیاری، مثل 08:00-12:00 به وقت تهران)</div><input data-f="sch" dir="ltr" placeholder="08:00-12:00" maxlength="11" value="'+esc(i.sch||"")+'">'+
    '<div class="row"><button class="btn sec sm" data-photo>'+(i.photo?"تغییر عکس":"افزودن عکس")+'</button>'+(i.photo?'<button class="btn sec sm" data-rmphoto>حذف عکس</button>':"")+
-   (SITE.lock!==0?'<button class="btn sec sm" data-lkphoto>'+(i.lk?"تغییر عکس قفل":"عکس قفل")+'</button>'+(i.lk?'<button class="btn sec sm" data-rmlk>حذف عکس قفل</button>':""):"")+
    '<button class="btn sec sm" data-dup>کپی</button><button class="btn sec sm" data-up>بالاتر</button><button class="btn sec sm" data-down>پایین‌تر</button><button class="btn bad sm" data-del>حذف</button></div></div>':"")+'</div>';
 }
 function bar(){
@@ -987,7 +975,7 @@ $("#cats").addEventListener("click",async e=>{
     render();return;
   }
   if(b.dataset.add!==undefined){
-    const c=CATS[+b.dataset.add];c._open=true;c.items.push({n:"",p:"",d:"",e:"",photo:"",off:0,tag:"",old:0,en:"",ed:"",ku:"",kd:"",sch:"",lk:"",_open:true});render();
+    const c=CATS[+b.dataset.add];c._open=true;c.items.push({n:"",p:"",d:"",e:"",photo:"",off:0,tag:"",old:0,en:"",ed:"",ku:"",kd:"",sch:"",_open:true});render();
     const ins=document.querySelectorAll('.it[data-c="'+b.dataset.add+'"] input[data-f="n"]');if(ins.length)ins[ins.length-1].focus();return;
   }
   const row=b.closest(".it");if(!row)return;
@@ -996,8 +984,6 @@ $("#cats").addEventListener("click",async e=>{
   else if(b.hasAttribute("data-off")){i.off=i.off?0:1;render()}
   else if(b.hasAttribute("data-photo")){photoTarget=i;$("#photoFile").click()}
   else if(b.hasAttribute("data-rmphoto")){i.photo="";render()}
-  else if(b.hasAttribute("data-lkphoto")){lkTarget=i;$("#lkItemFile").click()}
-  else if(b.hasAttribute("data-rmlk")){i.lk="";render()}
   else if(b.hasAttribute("data-dup")){const n=JSON.parse(JSON.stringify(i));n.n=(i.n||"")+" (کپی)";n._open=true;c.items.splice(idx+1,0,n);render()}
   else if(b.hasAttribute("data-up")&&idx>0){const t=c.items[idx-1];c.items[idx-1]=i;c.items[idx]=t;render()}
   else if(b.hasAttribute("data-down")&&idx<c.items.length-1){const t=c.items[idx+1];c.items[idx+1]=i;c.items[idx]=t;render()}
@@ -1073,7 +1059,6 @@ $("#infoView").addEventListener("input",e=>{
 });
 $("#swLock").onchange=e=>{SITE.lock=e.target.checked?1:0;bar();renderInfo()};
 $("#lockPick").onclick=()=>$("#lockFile").click();
-$("#lkItemFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";const t=lkTarget;lkTarget=null;if(!f||!t)return;const d=await wideJpeg(f);if(!d){toast("عکس انتخاب نشد یا فایل عکس نبود.","err");return}const p=newPath("lock");PENDING[p]=d;t.lk=p;render()});
 $("#lockFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const d=await wideJpeg(f);if(!d)return;const p=newPath("lock");PENDING[p]=d;SITE.lockImg=p;bar();renderInfo()});
 $("#lockDel").onclick=()=>{SITE.lockImg="";bar();renderInfo()};
 $("#lockEmoji").oninput=e=>{SITE.lockEmoji=e.target.value.trim();bar()};
@@ -1494,29 +1479,5 @@ else showLogin();
 </script>
 <script src="qr.js"></script>
 <script src="admin-pro.js?v=3"></script>
-<script>(function(){
-function init(v){if(!v)return;var cards=[].filter.call(v.querySelectorAll(".card"),function(c){return c.firstElementChild&&c.firstElementChild.tagName==="H2"&&c.id!=="bulk"&&!c.parentNode.closest(".card")});
- if(!cards.length)return;
- cards.forEach(function(c){c.classList.add("fold","shut");c.firstElementChild.setAttribute("role","button");c.firstElementChild.tabIndex=0;
-  function t(){c.classList.toggle("shut")}
-  c.firstElementChild.addEventListener("click",t);
-  c.firstElementChild.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}})});
- var b=document.createElement("button");b.type="button";b.className="foldall";b.textContent="باز کردن همه";
- b.onclick=function(){var open=cards.some(function(c){return c.classList.contains("shut")});cards.forEach(function(c){c.classList.toggle("shut",!open)});b.textContent=open?"بستن همه":"باز کردن همه"};
- v.insertBefore(b,v.firstChild)}
-init(document.getElementById("galView"));init(document.getElementById("infoView"));
-})();
-(function(){var v=document.getElementById("infoView");if(!v)return;
-var G=[["ظاهر و قالب‌ها",["لوگو","ظاهر سایت","قالب جدید (میز)"]],["ابزارهای فروش و مدیریت",["ویژگی‌های ویژه"]],["اطلاعات کافه",["اطلاعات تماس"]],["پشتیبان و پیشرفته",["دانلود سایت","نسخه‌های قبلی منو","#devCard"]]];
-var all=[].slice.call(v.querySelectorAll(".card")).filter(function(c){return !c.parentNode.closest(".card")});
-function key(c){var h=c.firstElementChild;return c.id==="devCard"?"#devCard":(h&&h.tagName==="H2"?h.textContent.trim():"")}
-var ref=v.querySelector(".foldall");
-G.forEach(function(g){var cs=g[1].map(function(k){return all.filter(function(c){return key(c)===k})[0]}).filter(Boolean);if(!cs.length)return;
- var h=document.createElement("div");h.className="gh";h.setAttribute("role","button");h.tabIndex=0;h.innerHTML=g[0];
- function t(){var shut=cs.some(function(c){return c.classList.contains("fold")&&c.classList.contains("shut")});cs.forEach(function(c){if(c.classList.contains("fold"))c.classList.toggle("shut",!shut)})}
- h.addEventListener("click",t);h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}});
- v.appendChild(h);cs.forEach(function(c){v.appendChild(c)})});
-})();
-</script>
 </body>
 </html>

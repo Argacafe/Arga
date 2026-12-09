@@ -678,7 +678,7 @@ const MENU=[
 const CATS=[{id:"all",t:"همه",en:"All",ku:"هەموو",e:"🍽️"},...MENU.map(m=>({id:m.id,t:m.t,en:m.en||"",ku:m.ku||"",e:m.e}))];
 const ct=c=>LANG==="en"&&c.en?c.en:LANG==="ku"&&c.ku?c.ku:c.t;
 const ITEMS=[];let _id=0;
-MENU.forEach(m=>m.items.forEach(([n,p,d,e,x])=>{x=x||{};ITEMS.push({id:++_id,c:m.id,n,p,d:d||"",e:e||m.e,g:m.g,off:x.off?1:0,tag:x.tag||"",old:x.old||0,en:x.en||"",ed:x.ed||"",ku:x.ku||"",kd:x.kd||"",sch:x.sch||"",lk:x.lk||""})}));
+MENU.forEach(m=>m.items.forEach(([n,p,d,e,x])=>{x=x||{};ITEMS.push({id:++_id,c:m.id,n,p,d:d||"",e:e||m.e,g:m.g,off:x.off?1:0,tag:x.tag||"",old:x.old||0,en:x.en||"",ed:x.ed||"",ku:x.ku||"",kd:x.kd||"",sch:x.sch||""})}));
 
 const PHOTOS={
  "آمریکانو":"photo-1583577012061-d69d2dbc900a",
@@ -824,7 +824,7 @@ if(SITE.lock!==0){
     const el=e.target.closest&&e.target.closest(".media,.tile");if(!el||!el.querySelector("img"))return;
     lx=e.clientX;ly=e.clientY;stop();
     lt=setTimeout(()=>{lt=0;swallow=Date.now();const r=el.getBoundingClientRect();
-      const _it=ITEMS.find(z=>z.id==el.dataset.id),_li=(_it&&_it.lk)||SITE.lockImg;let s;if(_li){s=document.createElement("img");s.className="lockimg";s.src=_li;s.draggable=false}else{s=document.createElement("span");s.className="bigemoji";s.textContent=SITE.lockEmoji||"😏"}
+      let s;if(SITE.lockImg){s=document.createElement("img");s.className="lockimg";s.src=SITE.lockImg;s.draggable=false}else{s=document.createElement("span");s.className="bigemoji";s.textContent=SITE.lockEmoji||"😏"}
       if(s.className==="lockimg"){s.style.left=r.left+"px";s.style.top=r.top+"px";s.style.width=r.width+"px";s.style.height=r.height+"px"}
       else{s.style.left=(r.left+r.width/2)+"px";s.style.top=(r.top+r.height/2)+"px"}
       document.body.appendChild(s);setTimeout(()=>s.remove(),1150)},450)
