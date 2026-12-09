@@ -456,6 +456,7 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       <div id="lockOpts" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px">
         <img id="lockPrev" alt="" style="width:64px;height:40px;object-fit:cover;border-radius:6px;background:var(--line,#eee)">
         <button type="button" class="btn sec" style="padding:6px 12px" id="lockPick">تغییر عکس</button>
+        <button type="button" class="btn sec" style="padding:6px 12px" id="lockGal">گالری عکس‌ها</button>
         <button type="button" class="btn sec" style="padding:6px 12px" id="lockDel">حذف عکس</button>
         <input id="lockEmoji" maxlength="4" placeholder="ایموجی" style="width:84px;text-align:center">
         <input type="file" id="lockFile" accept="image/*" class="hide">
@@ -573,14 +574,14 @@ function parse(src){
   GALLERY=new Function("return "+g[1])();
   INFO=new Function("return "+n[1])();
   const names=new Set();
-  CATS=menu.map(c=>({id:c.id,t:c.t,en:c.en||"",ku:c.ku||"",e:c.e,g:c.g,story:STORY[c.id]||null,items:c.items.map(a=>{names.add(a[0]);const x=a[4]||{};return{n:a[0],p:a[1],d:a[2]||"",e:a[3]||"",photo:local[a[0]]||"",off:x.off?1:0,tag:x.tag||"",old:x.old||0,en:x.en||"",ed:x.ed||"",ku:x.ku||"",kd:x.kd||"",sch:x.sch||""}})}));
+  CATS=menu.map(c=>({id:c.id,t:c.t,en:c.en||"",ku:c.ku||"",e:c.e,g:c.g,story:STORY[c.id]||null,items:c.items.map(a=>{names.add(a[0]);const x=a[4]||{};return{n:a[0],p:a[1],d:a[2]||"",e:a[3]||"",photo:local[a[0]]||"",off:x.off?1:0,tag:x.tag||"",old:x.old||0,en:x.en||"",ed:x.ed||"",ku:x.ku||"",kd:x.kd||"",sch:x.sch||"",lk:x.lk||""}})}));
   EXTRA_STORY={};for(const k in STORY)if(!CATS.some(c=>c.id===k))EXTRA_STORY[k]=STORY[k];
   EXTRA_LOCAL={};for(const k in local)if(!names.has(k))EXTRA_LOCAL[k]=local[k];
 }
 const q=s=>JSON.stringify(s);
 function serMenu(){
   return "const MENU=[\n"+CATS.map(c=>" {id:"+q(c.id)+",t:"+q(c.t)+(c.en?",en:"+q(c.en):"")+(c.ku?",ku:"+q(c.ku):"")+",e:"+q(c.e)+",g:["+c.g.map(q).join(", ")+"],items:[\n"+
-    c.items.map(i=>{const x={};if(i.off)x.off=1;if(i.tag)x.tag=i.tag;if(i.old>0)x.old=i.old;if(i.en)x.en=i.en;if(i.ed)x.ed=i.ed;if(i.ku)x.ku=i.ku;if(i.kd)x.kd=i.kd;if(i.sch)x.sch=i.sch;const hx=Object.keys(x).length,a=[q(i.n),i.p,q(i.d)];if(i.e||hx)a.push(q(i.e||""));if(hx)a.push(JSON.stringify(x));return"  ["+a.join(", ")+"]"}).join(",\n")+"]}").join(",\n")+"\n];";
+    c.items.map(i=>{const x={};if(i.off)x.off=1;if(i.tag)x.tag=i.tag;if(i.old>0)x.old=i.old;if(i.en)x.en=i.en;if(i.ed)x.ed=i.ed;if(i.ku)x.ku=i.ku;if(i.kd)x.kd=i.kd;if(i.sch)x.sch=i.sch;if(i.lk)x.lk=i.lk;const hx=Object.keys(x).length,a=[q(i.n),i.p,q(i.d)];if(i.e||hx)a.push(q(i.e||""));if(hx)a.push(JSON.stringify(x));return"  ["+a.join(", ")+"]"}).join(",\n")+"]}").join(",\n")+"\n];";
 }
 function serLocal(){
   const o={};CATS.forEach(c=>c.items.forEach(i=>{if(i.photo)o[i.n]=i.photo}));
@@ -645,6 +646,7 @@ function itemHtml(ci,ii,i){
    '<div style="width:90px"><div class="lbl">ایموجی</div><input data-f="e" value="'+esc(i.e)+'" placeholder="'+esc(c.e)+'" style="text-align:center"></div>'+
    '<div class="lbl" style="margin:6px 0 2px">ساعت نمایش (اختیاری، مثل 08:00-12:00 به وقت تهران)</div><input data-f="sch" dir="ltr" placeholder="08:00-12:00" maxlength="11" value="'+esc(i.sch||"")+'">'+
    '<div class="row"><button class="btn sec sm" data-photo>'+(i.photo?"تغییر عکس":"افزودن عکس")+'</button>'+(i.photo?'<button class="btn sec sm" data-rmphoto>حذف عکس</button>':"")+
+   (SITE.lock!==0?'<button class="btn sec sm" data-lkphoto>'+(i.lk?"تغییر عکس قفل":"عکس قفل")+'</button>'+(i.lk?'<button class="btn sec sm" data-rmlk>حذف عکس قفل</button>':""):"")+
    '<button class="btn sec sm" data-dup>کپی</button><button class="btn sec sm" data-up>بالاتر</button><button class="btn sec sm" data-down>پایین‌تر</button><button class="btn bad sm" data-del>حذف</button></div></div>':"")+'</div>';
 }
 function bar(){
@@ -990,7 +992,7 @@ $("#cats").addEventListener("click",async e=>{
     render();return;
   }
   if(b.dataset.add!==undefined){
-    const c=CATS[+b.dataset.add];c._open=true;c.items.push({n:"",p:"",d:"",e:"",photo:"",off:0,tag:"",old:0,en:"",ed:"",ku:"",kd:"",sch:"",_open:true});render();
+    const c=CATS[+b.dataset.add];c._open=true;c.items.push({n:"",p:"",d:"",e:"",photo:"",off:0,tag:"",old:0,en:"",ed:"",ku:"",kd:"",sch:"",lk:"",_open:true});render();
     const ins=document.querySelectorAll('.it[data-c="'+b.dataset.add+'"] input[data-f="n"]');if(ins.length)ins[ins.length-1].focus();return;
   }
   const row=b.closest(".it");if(!row)return;
@@ -999,6 +1001,8 @@ $("#cats").addEventListener("click",async e=>{
   else if(b.hasAttribute("data-off")){i.off=i.off?0:1;render()}
   else if(b.hasAttribute("data-photo")){photoTarget=i;$("#photoFile").click()}
   else if(b.hasAttribute("data-rmphoto")){i.photo="";render()}
+  else if(b.hasAttribute("data-lkphoto")){lockPicker(i.lk,"عکس قفل این آیتم",true,v=>{i.lk=v;render()})}
+  else if(b.hasAttribute("data-rmlk")){i.lk="";render()}
   else if(b.hasAttribute("data-dup")){const n=JSON.parse(JSON.stringify(i));n.n=(i.n||"")+" (کپی)";n._open=true;c.items.splice(idx+1,0,n);render()}
   else if(b.hasAttribute("data-up")&&idx>0){const t=c.items[idx-1];c.items[idx-1]=i;c.items[idx]=t;render()}
   else if(b.hasAttribute("data-down")&&idx<c.items.length-1){const t=c.items[idx+1];c.items[idx+1]=i;c.items[idx]=t;render()}
@@ -1074,6 +1078,37 @@ $("#infoView").addEventListener("input",e=>{
 });
 $("#swLock").onchange=e=>{SITE.lock=e.target.checked?1:0;bar();renderInfo()};
 $("#lockPick").onclick=()=>$("#lockFile").click();
+/* ---- گالری عکس‌های قفل راست‌کلیک (عمومی و برای هر آیتم) ---- */
+let LOCKLIB=null;
+async function lockLib(){
+  if(!LOCKLIB){LOCKLIB=[];try{const r=await fetch("images/locks/list.json?"+Date.now());if(r.ok)LOCKLIB=(await r.json()).filter(x=>typeof x==="string")}catch(e){}}
+  const set=new Set(LOCKLIB);
+  CATS.forEach(c=>c.items.forEach(i=>{if(i.lk)set.add(i.lk)}));if(SITE.lockImg)set.add(SITE.lockImg);
+  Object.keys(PENDING).forEach(k=>{if(/^images\/lock-/.test(k))set.add(k)});
+  return [...set];
+}
+async function lockJpeg(file){
+  const im=await loadImg(file);if(!im)return null;
+  const W=760,H=364,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  if(Math.abs((im.width/im.height)/(W/H)-1)<=.18){const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+  else{const k=Math.max(W/im.width,H/im.height);x.fillStyle="#222";x.fillRect(0,0,W,H);try{x.filter="blur(22px)"}catch(e){}x.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);x.filter="none";
+    const f=Math.min(W/im.width,H/im.height),w=im.width*f,h=im.height*f;x.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+  return c.toDataURL("image/jpeg",.86);
+}
+async function lockPicker(cur,title,canClear,done){
+  const old=document.getElementById("lkPk");if(old)old.remove();
+  const o=document.createElement("div");o.id="lkPk";o.style.cssText="position:fixed;inset:0;z-index:999;background:#000a;display:flex;align-items:flex-end;justify-content:center";
+  const bx=document.createElement("div");bx.style.cssText="background:var(--card,#fff);color:var(--ink,#222);width:min(640px,100%);max-height:88vh;border-radius:16px 16px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px";
+  bx.innerHTML='<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">'+esc(title)+'</b><button type="button" class="btn sec sm" data-x>بستن</button></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+(canClear?'<button type="button" class="btn sec sm" data-none>بدون عکس مخصوص (عکس عمومی)</button>':"")+'<button type="button" class="btn sm" data-up>آپلود عکس جدید</button></div><div data-g style="overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:2px"></div><input type="file" accept="image/*" class="hide" data-f>';
+  o.appendChild(bx);document.body.appendChild(o);
+  const close=()=>o.remove(),g=bx.querySelector("[data-g]");
+  const pick=v=>{close();done(v)};
+  function paint(list){g.innerHTML=list.map(p=>'<button type="button" data-p="'+esc(p)+'" style="padding:0;border:2px solid '+(p===cur?"var(--accent,#1e7a56)":"transparent")+';border-radius:8px;background:none;overflow:hidden;cursor:pointer"><img src="'+esc(src_(p))+'" alt="" loading="lazy" style="display:block;width:100%;aspect-ratio:760/364;object-fit:cover"></button>').join("")||'<p class="mut">هنوز عکسی نیست.</p>'}
+  paint(await lockLib());
+  o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-x]"))return close();const b=e.target.closest("[data-p]");if(b)return pick(b.dataset.p);if(e.target.closest("[data-none]"))return pick("");if(e.target.closest("[data-up]"))bx.querySelector("[data-f]").click()});
+  bx.querySelector("[data-f]").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const d=await lockJpeg(f);if(!d){toast("عکس انتخاب نشد یا فایل عکس نبود.","err");return}const p=newPath("lock");PENDING[p]=d;pick(p)});
+}
+$("#lockGal").onclick=()=>lockPicker(SITE.lockImg,"عکس عمومی قفل راست‌کلیک",false,v=>{SITE.lockImg=v;bar();renderInfo()});
 $("#lockFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const d=await wideJpeg(f);if(!d)return;const p=newPath("lock");PENDING[p]=d;SITE.lockImg=p;bar();renderInfo()});
 $("#lockDel").onclick=()=>{SITE.lockImg="";bar();renderInfo()};
 $("#lockEmoji").oninput=e=>{SITE.lockEmoji=e.target.value.trim();bar()};
