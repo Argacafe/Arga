@@ -26,7 +26,7 @@ var TRN={midnight:"نیمه‌شب کافه",rain:"باران پشت پنجره"
 function ann(){var a=SITE.ann=SITE.ann||{};if(a.on==null)a.on=0;["fa","en","ku","from","to"].forEach(function(k){if(a[k]==null)a[k]=""});return a}
 
 /* ---------- ترتیب و گروه‌بندی کارت‌های تنظیمات ---------- */
-var ORG=[["ظاهر و قالب‌ها",["ظاهر سایت","قالب‌های سایت","قالب جدید (میز)","لوگو"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["فروش و اعلان‌ها",["تخفیف‌ها","اعلان بالای سایت","سفارش و QR میزها"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["مدیریت و پشتیبان",["آمار","ابزارهای مدیریت","دسترسی مدیران (ورود با گوگل)","دانلود سایت","نسخه‌های قبلی منو","#devCard"]]];
+var ORG=[["لوگو",["لوگو"]],["ظاهر و قالب‌ها",["ظاهر سایت","قالب‌های سایت","قالب جدید (میز)"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["فروش و اعلان‌ها",["تخفیف‌ها","اعلان بالای سایت","سفارش و QR میزها"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["مدیریت و پشتیبان",["آمار","ابزارهای مدیریت","دسترسی مدیران (ورود با گوگل)","دانلود سایت","نسخه‌های قبلی منو","#devCard"]]];
 function organize(){
   var v=$("#infoView");if(!v)return;
   [].forEach.call(v.querySelectorAll(".gh2"),function(n){n.remove()});
@@ -34,7 +34,10 @@ function organize(){
   all.forEach(function(c){var h=c.firstElementChild,k=c.id==="devCard"?"#devCard":(h&&h.tagName==="H2"?h.textContent.trim():"");if(k&&!by[k])by[k]=c});
   var used=[];
   ORG.forEach(function(g){var cs=g[1].map(function(k){return by[k]}).filter(Boolean);if(!cs.length)return;
-    var h=el("div");h.className="gh2";h.textContent=g[0];v.appendChild(h);cs.forEach(function(c){v.appendChild(c);used.push(c)})});
+    var h=el("div");h.className="gh2";h.textContent=g[0];v.appendChild(h);
+    cs.forEach(function(c){v.appendChild(c);used.push(c);
+      if(g[0]==="ظاهر و قالب‌ها"&&c.firstElementChild.textContent.trim()!=="ظاهر سایت"&&!c.dataset.fold){c.dataset.fold=1;c.classList.add("fold","shut");var t=c.firstElementChild;t.setAttribute("role","button");t.tabIndex=0;
+        var f=function(){c.classList.toggle("shut")};t.addEventListener("click",f);t.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})}})});
   all.forEach(function(c){if(used.indexOf(c)<0)v.appendChild(c)});
   var pc=$("#proCards");if(pc)v.appendChild(pc);
 }
@@ -45,14 +48,15 @@ function buildCards(){
   var wrap=el("div");wrap.id="proCards";
   wrap.innerHTML=
   '<div class="card"><h2>قالب‌های سایت</h2>'+
-   '<div class="lbl">قالب اولیه برای بازدیدکننده‌ها</div>'+
+   '<details class="trd"><summary>قالب اولیه برای بازدیدکننده‌ها</summary>'+
    '<div id="tpR" style="display:flex;flex-direction:column;gap:6px;margin-bottom:6px">'+
     '<label class="tg2"><span>قالب پیش‌فرض</span><input type="radio" name="tpl" value="default"></label>'+
     '<label class="tg2"><span>قالب میز</span><input type="radio" name="tpl" value="table"></label>'+
     '<label class="tg2"><span>ASCII Art</span><input type="radio" name="tpl" value="ascii"></label></div>'+
    '<p class="mut" style="margin:0 0 12px;font-size:12px">هر بازدیدکننده می‌تونه از منوی کنار اسم بالای سایت قالب دلخواهش رو انتخاب کنه. این‌جا فقط مشخص می‌شه کسایی که هنوز انتخاب نکردن، سایت رو با کدوم قالب ببینن. تغییر قالب هیچ اطلاعاتی رو پاک نمی‌کنه.</p>'+
-   '<details class="trd"><summary>موسیقی قالب ASCII Art (Lo-fi Jazz)</summary>'+
+   '</details><details class="trd"><summary>ASCII Art: دکمه‌ی موسیقی (روشن / خاموش)</summary>'+
    '<label class="tg2"><span>نمایش دکمه‌ی موسیقی</span><input type="checkbox" id="amOn"></label>'+
+   '</details><details class="trd"><summary>ASCII Art: موسیقی‌ها و میزان صدا (Lo-fi Jazz)</summary>'+
    '<div id="amT" style="display:flex;flex-direction:column;gap:6px;margin:6px 0"></div>'+
    '<div class="lbl">موسیقی پیش‌فرض</div><select id="amDef"></select>'+
    '<div class="lbl" style="margin-top:8px">میزان صدای اولیه <span id="amVV" class="mut"></span></div><input id="amVol" type="range" min="0" max="100" step="5" style="width:100%">'+
