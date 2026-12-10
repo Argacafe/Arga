@@ -61,7 +61,7 @@ button{font:inherit;cursor:pointer}
 .bar .btn{padding:8px 14px;font-size:14px;flex:none}
 .bar span{flex:1}
 .bar span{font-size:13px;color:var(--mut)}
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .gal div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .gal img{width:100%;height:100%;object-fit:cover}
 .gal button{position:absolute;top:4px;inset-inline-start:4px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:24px;height:24px;line-height:22px;padding:0;font-size:12px}
@@ -579,7 +579,7 @@ const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
 
 let TOKEN="";try{TOKEN=localStorage.getItem("arga_admin_token")||""}catch(e){}
 let SRC="",SW="",HEAD="";
-let CATS=[],GALLERY=[],INFO={},ORIG={},EXTRA_LOCAL={},EXTRA_STORY={},SITE={font:0,accent:"#b87333",foot:1,egg:1,seesaw:1,en:1,ku:1,fx:0,lock:1,lockImg:"images/lock.jpg",lockEmoji:"😏",ic:0,mir:1,sud:1,txt:{},lic:"Sara"},PUB="",PUBID=0;
+let CATS=[],GALLERY=[],INFO={},ORIG={},EXTRA_LOCAL={},EXTRA_STORY={},SITE={font:0,accent:"#b87333",foot:1,egg:1,seesaw:1,en:1,ku:1,fx:0,lock:1,lockImg:"images/lock.webp",lockEmoji:"😏",ic:0,mir:1,sud:1,txt:{},lic:"Sara"},PUB="",PUBID=0;
 let PENDING={},LOGOVER=0;
 let BASE="",photoTarget=null,storyTarget=null;
 
@@ -603,7 +603,7 @@ function parse(src){
   const menu=new Function("return "+m[1])(),local=new Function("return "+l[1])();
   const st=src.match(/const STORY=(\{[\s\S]*?\n\});/),si=src.match(/const SITE=(\{.*\});/);
   const STORY=st?new Function("return "+st[1])():{};
-  SITE=Object.assign({font:0,accent:"#b87333",foot:1,egg:1,seesaw:1,en:1,ku:1,fx:0,lock:1,lockImg:"images/lock.jpg",lockEmoji:"😏",ic:0,mir:1,sud:1,txt:{},lic:"Sara"},si?JSON.parse(si[1]):{});
+  SITE=Object.assign({font:0,accent:"#b87333",foot:1,egg:1,seesaw:1,en:1,ku:1,fx:0,lock:1,lockImg:"images/lock.webp",lockEmoji:"😏",ic:0,mir:1,sud:1,txt:{},lic:"Sara"},si?JSON.parse(si[1]):{});
   GALLERY=new Function("return "+g[1])();
   INFO=new Function("return "+n[1])();
   const names=new Set();
