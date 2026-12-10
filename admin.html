@@ -1132,12 +1132,12 @@ async function lockJpeg(file){
 async function lockPicker(cur,title,canClear,done){
   const old=document.getElementById("lkPk");if(old)old.remove();
   const o=document.createElement("div");o.id="lkPk";o.style.cssText="position:fixed;inset:0;z-index:999;background:#000a;display:flex;align-items:flex-end;justify-content:center";
-  const bx=document.createElement("div");bx.style.cssText="background:var(--card,#fff);color:var(--ink,#222);width:min(640px,100%);max-height:88vh;border-radius:16px 16px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px";
-  bx.innerHTML='<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">'+esc(title)+'</b><button type="button" class="btn sec sm" data-x>بستن</button></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+(canClear?'<button type="button" class="btn sec sm" data-none>بدون عکس مخصوص (عکس عمومی)</button>':"")+'<button type="button" class="btn sm" data-up>آپلود عکس جدید</button></div><div data-g style="overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:2px"></div><input type="file" accept="image/*" class="hide" data-f>';
+  const bx=document.createElement("div");bx.style.cssText="background:var(--card,#fff);color:var(--ink,#222);width:min(820px,100%);max-height:90vh;border-radius:16px 16px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px";
+  bx.innerHTML='<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">'+esc(title)+'</b><button type="button" class="btn sec sm" data-x>بستن</button></div><div style="display:flex;gap:8px;flex-wrap:wrap">'+(canClear?'<button type="button" class="btn sec sm" data-none>بدون عکس مخصوص (عکس عمومی)</button>':"")+'<button type="button" class="btn sm" data-up>آپلود عکس جدید</button></div><div data-g style="overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:2px"></div><input type="file" accept="image/*" class="hide" data-f>';
   o.appendChild(bx);document.body.appendChild(o);
   const close=()=>o.remove(),g=bx.querySelector("[data-g]");
   const pick=v=>{close();done(v)};
-  function paint(list){g.innerHTML=list.map(p=>'<button type="button" data-p="'+esc(p)+'" style="padding:0;border:2px solid '+(p===cur?"var(--accent,#1e7a56)":"transparent")+';border-radius:8px;background:none;overflow:hidden;cursor:pointer"><img src="'+esc(src_(p))+'" alt="" loading="lazy" style="display:block;width:100%;aspect-ratio:760/364;object-fit:cover"></button>').join("")||'<p class="mut">هنوز عکسی نیست.</p>'}
+  function paint(list){g.innerHTML=list.map(p=>'<button type="button" data-p="'+esc(p)+'" style="padding:0;position:relative;border:3px solid '+(p===cur?"var(--accent,#1e7a56)":"transparent")+';border-radius:12px;background:none;overflow:hidden;cursor:pointer"><img src="'+esc(src_(p))+'" alt="" loading="lazy" onerror="this.closest(\'button\').remove()" style="display:block;width:100%;aspect-ratio:760/364;object-fit:cover">'+(p===cur?'<span style="position:absolute;top:6px;left:6px;background:var(--accent,#1e7a56);color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;font-size:13px;text-align:center">✓</span>':"")+'</button>').join("")||'<p class="mut">هنوز عکسی نیست.</p>'}
   paint(await lockLib());
   o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-x]"))return close();const b=e.target.closest("[data-p]");if(b)return pick(b.dataset.p);if(e.target.closest("[data-none]"))return pick("");if(e.target.closest("[data-up]"))bx.querySelector("[data-f]").click()});
   bx.querySelector("[data-f]").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const d=await lockJpeg(f);if(!d){toast("عکس انتخاب نشد یا فایل عکس نبود.","err");return}const p=newPath("lock");PENDING[p]=d;pick(p)});
@@ -1474,7 +1474,7 @@ $("#save").onclick=async()=>{
     const base=await gh("/git/commits/"+HEAD).then(r=>r.json());
     const out=buildOut();
     const used=new Set(GALLERY.concat(CATS.reduce((a,c)=>a.concat(c.items.map(i=>i.photo),c.story?[c.story.img]:[]),[])));
-    LOGOS.concat(MASKABLE).forEach(l=>used.add(l[0]));if(SITE.lockImg)used.add(SITE.lockImg);if(SITE.tb&&SITE.tb.bg)used.add(SITE.tb.bg);
+    LOGOS.concat(MASKABLE).forEach(l=>used.add(l[0]));if(SITE.lockImg)used.add(SITE.lockImg);(SITE.lockLib||[]).forEach(x=>used.add(x));CATS.forEach(c=>c.items.forEach(i=>{if(i.lk)used.add(i.lk)}));if(SITE.tb&&SITE.tb.bg)used.add(SITE.tb.bg);
     const tree=[];
     for(const p of Object.keys(PENDING)){
       if(!used.has(p))continue;
