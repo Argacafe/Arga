@@ -101,6 +101,10 @@ function organize(){
   var pc=$("#proCards");if(pc)v.appendChild(pc);
   ["بازی‌ها و سرگرمی","قفل راست‌کلیک","ویژگی‌های ویژه","اطلاعات تماس"].forEach(function(k){if(by[k])foldCard(by[k])});
   var m=$("#mgmtCard");if(m)foldCard(m);var t=$("#tplCard");if(t)foldCard(t);
+  [].forEach.call(v.querySelectorAll("p.mut"),function(p){if(p.dataset.q||p.id==="tbCap"||p.id==="dgWMsg"||p.textContent.trim().length<45)return;p.dataset.q=1;
+    var b=el("button");b.type="button";b.className="qb";b.textContent="؟";b.setAttribute("aria-label","راهنما");p.style.display="none";
+    b.onclick=function(e){e.preventDefault();e.stopPropagation();var o=p.style.display==="none";p.style.display=o?"":"none";b.classList.toggle("on",o)};
+    var pv=p.previousElementSibling;if(pv&&pv.classList&&pv.classList.contains("lbl"))pv.appendChild(b);else p.parentNode.insertBefore(b,p)});
   setupSearch(v);updateChips();
   if(!v.dataset.ob){v.dataset.ob=1;v.addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("tsec"))saveOpen()},true);v.addEventListener("change",function(){updateChips()},true)}
 }
