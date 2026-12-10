@@ -781,7 +781,7 @@ function openItem(id){
   $("#card").innerHTML=`
    <div class="post" style="border:0;margin:0">
     <div class="hd"><div class="av"></div><div>${eh(INFO.instagram)}</div><button style="margin-right:auto;font-size:22px" data-close>✕</button></div>
-    <div class="media${i.cut?" cutbg":""}${i.off?" off":""}" style="${bg(i)}">${imgTag(i,"ph")}${badge(i)}<span class="em">${i.e}</span></div>
+    <div class="media${i.cut?" cutbg":""}${i.off?" off":""}" style="${bg(i)}" data-lkid="${i.id}">${imgTag(i,"ph")}${badge(i)}<span class="em">${i.e}</span></div>
     <div class="bar"><button class="heart ${favs.has(i.id)?"on":""}" data-fav="${i.id}">${heartSvg}</button><span class="sp"></span></div>
     <div class="cap"><div class="rw"><b>${nm(i)}</b><span class="price">${priceH(i)}</span></div>${ds(i)?`<div class="dsc">${ds(i)}</div>`:""}</div>
    </div>`;
@@ -831,7 +831,7 @@ if(SITE.lock!==0){
     const el=e.target.closest&&e.target.closest(".media,.tile");if(!el||!el.querySelector("img"))return;
     lx=e.clientX;ly=e.clientY;stop();
     lt=setTimeout(()=>{lt=0;swallow=Date.now();const r=el.getBoundingClientRect();
-      const _it=ITEMS.find(z=>z.id==el.dataset.id),_li=(_it&&_it.lk)||SITE.lockImg;let s;if(_li){s=document.createElement("img");s.className="lockimg";s.src=_li;s.draggable=false}else{s=document.createElement("span");s.className="bigemoji";s.textContent=SITE.lockEmoji||"😏"}
+      const _it=ITEMS.find(z=>z.id==(el.dataset.id||el.dataset.lkid)),_li=(_it&&_it.lk)||SITE.lockImg;let s;if(_li){s=document.createElement("img");s.className="lockimg";s.src=_li;s.draggable=false}else{s=document.createElement("span");s.className="bigemoji";s.textContent=SITE.lockEmoji||"😏"}
       if(s.className==="lockimg"){s.style.left=r.left+"px";s.style.top=r.top+"px";s.style.width=r.width+"px";s.style.height=r.height+"px"}
       else{s.style.left=(r.left+r.width/2)+"px";s.style.top=(r.top+r.height/2)+"px"}
       document.body.appendChild(s);setTimeout(()=>s.remove(),1150)},450)
