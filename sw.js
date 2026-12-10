@@ -1,6 +1,6 @@
 /* Service worker: اجازه‌ی نصب + باز شدن سایت بدون اینترنت.
    صفحه‌ی اصلی اول از اینترنت گرفته می‌شود (تا تغییرات جدید زود دیده شود) و اگر نبود از حافظه. */
-const V = "arga-v268";
+const V = "arga-v269";
 const SHELL = ["./", "manifest.webmanifest", "images/logo-96.png", "images/lock.webp", "images/paper.webp", "images/paper-orig.webp", "images/paper-strip.webp", "images/nf-home.webp", "images/nf-lobby.webp", "images/logo-192.png", "images/favicon.png", "fonts/Vazirmatn-VF.woff2", "fonts/MetalMania-digits.ttf", "fonts/Creepster.woff"];
 
 self.addEventListener("install", e => {
@@ -14,6 +14,13 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // مرورگرهای خیلی قدیمی که WebP را نمی‌شناسند: همان عکس را از نسخه‌ی JPG/PNG قدیمی بگیر.
+  const acc = req.headers.get("accept") || "";
+  if (/\.webp$/.test(url.pathname) && /image\//.test(acc) && !/image\/webp/.test(acc)) {
+    const base = url.pathname.replace(/images\/(.+)\.webp$/, "images/legacy/$1");
+    e.respondWith(fetch(base + ".jpg").then(r => r.ok ? r : fetch(base + ".png")).catch(() => fetch(req)));
+    return;
+  }
   const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html");
   if (isPage) {
     // اول از اینترنت، ولی اگر بیش از ۲ ثانیه طول کشید همان نسخه‌ی ذخیره‌شده نشان داده می‌شود (اینترنت ضعیف سایت را معطل نکند).
