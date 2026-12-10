@@ -29,9 +29,12 @@ function ann(){var a=SITE.ann=SITE.ann||{};if(a.on==null)a.on=0;["fa","en","ku",
 var MG=["اعلان بالای سایت","آمار","ابزارهای مدیریت","دسترسی مدیران (ورود با گوگل)","تخفیف‌ها","سفارش و QR میزها","نسخه‌های قبلی منو","#devCard"];
 var ORG=[["لوگو",["لوگو"]],["قالب‌ها و ظاهر",["#tplCard"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["دانلود و چاپ",["#dlCard"]],["مدیریت و ابزارها",["#mgmtCard"]]];
 function cardKey(c){var h=c.firstElementChild;return c.id==="devCard"?"#devCard":(c.id==="tplCard"||c.id==="mgmtCard"||c.id==="dlCard"?"#"+c.id:(h&&h.tagName==="H2"?h.textContent.trim():""))}
-function foldCard(c){if(c.dataset.fold)return;c.dataset.fold=1;c.classList.add("fold","shut");var t=c.firstElementChild;if(!t)return;t.setAttribute("role","button");t.tabIndex=0;
-  var f=function(){c.classList.toggle("shut")};t.addEventListener("click",f);t.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})}
-function sect(title){var d=el("details");d.className="trd tsec";var s=el("summary");s.textContent=title;d.appendChild(s);return d}
+var OPENK="arga_admin_open";
+function openSet(){try{return JSON.parse(localStorage.getItem(OPENK)||"[]")}catch(e){return[]}}
+function saveOpen(){try{var v=$("#infoView"),k=[];[].forEach.call(v.querySelectorAll(".fold:not(.shut)"),function(c){var t=cardKey(c);if(t)k.push(t)});[].forEach.call(v.querySelectorAll("details.tsec[open]"),function(d){k.push("tsec:"+d.firstElementChild.textContent.trim())});localStorage.setItem(OPENK,JSON.stringify(k))}catch(e){}}
+function foldCard(c){if(c.dataset.fold)return;c.dataset.fold=1;c.classList.add("fold");if(openSet().indexOf(cardKey(c))<0)c.classList.add("shut");var t=c.firstElementChild;if(!t)return;t.setAttribute("role","button");t.tabIndex=0;
+  var f=function(){c.classList.toggle("shut");saveOpen();updateChips()};t.addEventListener("click",f);t.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})}
+function sect(title){var d=el("details");d.className="trd tsec";if(openSet().indexOf("tsec:"+title)>=0)d.open=true;var s=el("summary");s.textContent=title;d.appendChild(s);return d}
 function buildTpl(v){
   if($("#tplCard")||!$("#tpR")||!$("#tbPv"))return;
   var tb=$("#tbPv").closest(".card"),pro=$("#tpR").closest(".card"),ap=null;
@@ -47,10 +50,42 @@ function buildTpl(v){
   v.appendChild(card);
   [tb,pro,ap].forEach(function(x){if(x&&x.parentNode)x.parentNode.removeChild(x)});
 }
+var MGG=[["فروش و ارتباط با مشتری",["اعلان بالای سایت","تخفیف‌ها","سفارش و QR میزها"]],["آمار و ابزارها",["آمار","ابزارهای مدیریت"]],["مدیران",["دسترسی مدیران (ورود با گوگل)"]],["منطقه‌ی خطر: برگرداندن و گزینه‌های پیشرفته",["نسخه‌های قبلی منو","#devCard"]]];
 function buildMg(v){
   var m=$("#mgmtCard");if(!m){m=el("div","card");m.id="mgmtCard";var h=el("h2");h.textContent="مدیریت و ابزارها";m.appendChild(h);v.appendChild(m)}
   var by={};[].forEach.call(v.querySelectorAll(".card"),function(c){if(c!==m){var k=cardKey(c);if(k&&!by[k])by[k]=c}});
-  MG.forEach(function(k){var c=by[k];if(c&&c.parentNode!==m){c.classList.add("mgsec");m.appendChild(c);foldCard(c)}});
+  MGG.forEach(function(g,gi){var cs=g[1].map(function(k){return by[k]}).filter(Boolean);var lb=m.querySelector('.mgl[data-g="'+gi+'"]');
+    if(!cs.length){if(lb)lb.style.display="none";return}
+    if(!lb){lb=el("div");lb.className="mgl"+(gi===3?" dz":"");lb.dataset.g=gi;lb.textContent=g[0]}
+    lb.style.display="";m.appendChild(lb);
+    cs.forEach(function(c){c.classList.add("mgsec");m.appendChild(c);foldCard(c)})});
+}
+function chipText(k){
+  try{
+    if(k==="اعلان بالای سایت")return ann().on?"فعال":"خاموش";
+    if(k==="تخفیف‌ها"){var d=dsc();return "گوگل "+(d.on?d.pct+"٪":"خاموش")+" · ساعت خوش "+(d.hh&&d.hh.on?d.hh.pct+"٪":"خاموش")}
+    if(k==="سفارش و QR میزها")return "واتساپ "+(SITE.wo!==0?"روشن":"خاموش");
+  }catch(e){}
+  return "";
+}
+function updateChips(){
+  var m=$("#mgmtCard");if(!m)return;
+  [].forEach.call(m.querySelectorAll(".mgsec"),function(c){var h=c.firstElementChild,k=cardKey(c),t=chipText(k);if(!h||!t)return;
+    var ch=h.querySelector(".chip");if(!ch){ch=el("span");ch.className="chip";h.appendChild(ch)}ch.textContent=t})
+}
+function setupSearch(v){
+  if($("#setSearch"))return;
+  var q=el("input");q.id="setSearch";q.type="search";q.placeholder="جستجوی تنظیمات (مثلاً تخفیف، QR، قالب، بازی)";q.className="setq";v.insertBefore(q,v.firstChild);
+  q.addEventListener("input",function(){
+    var t=q.value.trim().toLowerCase(),tops=[].filter.call(v.children,function(c){return c.classList&&(c.classList.contains("card")||c.classList.contains("gh2"))});
+    var subs=[].slice.call(v.querySelectorAll("#mgmtCard>.mgsec,#tplCard>.tsec"));
+    if(!t){tops.concat(subs).forEach(function(c){c.style.display=""});[].forEach.call(v.querySelectorAll(".mgl"),function(l){l.style.display=""});buildMg(v);return}
+    var anyCard=false;
+    tops.forEach(function(c){if(c.classList.contains("gh2")){c.style.display="none";return}
+      var hit=c.textContent.toLowerCase().indexOf(t)>=0;c.style.display=hit?"":"none";if(hit){anyCard=true;c.classList.remove("shut")}});
+    subs.forEach(function(c){var hit=c.textContent.toLowerCase().indexOf(t)>=0;c.style.display=hit?"":"none";if(hit){c.classList.remove("shut");if(c.tagName==="DETAILS")c.open=true}});
+    [].forEach.call(v.querySelectorAll(".mgl"),function(l){l.style.display="none"});
+  })
 }
 function organize(){
   var v=$("#infoView");if(!v)return;
@@ -65,6 +100,8 @@ function organize(){
   all.forEach(function(c){if(used.indexOf(c)<0)v.appendChild(c)});
   var pc=$("#proCards");if(pc)v.appendChild(pc);
   var m=$("#mgmtCard");if(m)foldCard(m);var t=$("#tplCard");if(t)foldCard(t);
+  setupSearch(v);updateChips();
+  if(!v.dataset.ob){v.dataset.ob=1;v.addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("tsec"))saveOpen()},true);v.addEventListener("change",function(){updateChips()},true)}
 }
 /* ---------- settings cards ---------- */
 var cardsBuilt=false;
