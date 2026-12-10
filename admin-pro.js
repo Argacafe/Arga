@@ -27,7 +27,7 @@ function ann(){var a=SITE.ann=SITE.ann||{};if(a.on==null)a.on=0;["fa","en","ku",
 
 /* ---------- ترتیب و گروه‌بندی کارت‌های تنظیمات ---------- */
 var MG=["اعلان بالای سایت","آمار","ابزارهای مدیریت","دسترسی مدیران (ورود با گوگل)","تخفیف‌ها","سفارش و QR میزها","نسخه‌های قبلی منو","#devCard"];
-var ORG=[["لوگو",["لوگو"]],["قالب‌ها و ظاهر",["#tplCard"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["دانلود و چاپ",["#dlCard"]],["مدیریت و ابزارها",["#mgmtCard"]]];
+var ORG=[["لوگو",["لوگو"]],["قالب‌ها و ظاهر",["#tplCard"]],["بازی‌ها و سرگرمی",["بازی‌ها و سرگرمی","قفل راست‌کلیک"]],["اطلاعات و ویژگی‌ها",["ویژگی‌های ویژه","اطلاعات تماس"]],["دانلود و چاپ",["#dlCard","نسخه‌های قبلی منو"]],["مدیریت و ابزارها",["#mgmtCard"]]];
 function cardKey(c){var h=c.firstElementChild;return c.id==="devCard"?"#devCard":(c.id==="tplCard"||c.id==="mgmtCard"||c.id==="dlCard"?"#"+c.id:(h&&h.tagName==="H2"?h.textContent.trim():""))}
 var OPENK="arga_admin_open";
 function openSet(){try{return JSON.parse(localStorage.getItem(OPENK)||"[]")}catch(e){return[]}}
@@ -50,7 +50,7 @@ function buildTpl(v){
   v.appendChild(card);
   [tb,pro,ap].forEach(function(x){if(x&&x.parentNode)x.parentNode.removeChild(x)});
 }
-var MGG=[["فروش و ارتباط با مشتری",["اعلان بالای سایت","تخفیف‌ها","سفارش و QR میزها"]],["آمار و ابزارها",["آمار","ابزارهای مدیریت"]],["مدیران",["دسترسی مدیران (ورود با گوگل)"]],["منطقه‌ی خطر: برگرداندن و گزینه‌های پیشرفته",["نسخه‌های قبلی منو","#devCard"]]];
+var MGG=[["فروش و ارتباط با مشتری",["اعلان بالای سایت","تخفیف‌ها","سفارش و QR میزها"]],["آمار و ابزارها",["آمار","ابزارهای مدیریت"]],["مدیران",["دسترسی مدیران (ورود با گوگل)"]],["منطقه‌ی خطر: برگرداندن و گزینه‌های پیشرفته",["#devCard"]]];
 function buildMg(v){
   var m=$("#mgmtCard");if(!m){m=el("div","card");m.id="mgmtCard";var h=el("h2");h.textContent="مدیریت و ابزارها";m.appendChild(h);v.appendChild(m)}
   var by={};[].forEach.call(v.querySelectorAll(".card"),function(c){if(c!==m){var k=cardKey(c);if(k&&!by[k])by[k]=c}});
