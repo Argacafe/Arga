@@ -99,6 +99,7 @@ function organize(){
     cs.forEach(function(c){v.appendChild(c);used.push(c)})});
   all.forEach(function(c){if(used.indexOf(c)<0)v.appendChild(c)});
   var pc=$("#proCards");if(pc)v.appendChild(pc);
+  ["بازی‌ها و سرگرمی","قفل راست‌کلیک","ویژگی‌های ویژه","اطلاعات تماس"].forEach(function(k){if(by[k])foldCard(by[k])});
   var m=$("#mgmtCard");if(m)foldCard(m);var t=$("#tplCard");if(t)foldCard(t);
   setupSearch(v);updateChips();
   if(!v.dataset.ob){v.dataset.ob=1;v.addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("tsec"))saveOpen()},true);v.addEventListener("change",function(){updateChips()},true)}
