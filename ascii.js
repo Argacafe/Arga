@@ -192,7 +192,7 @@ function build(){
   '</main>'+
   '<footer class="a-foot"><a class="ig" href="'+E(igUrl())+'" target="_blank" rel="noopener">'+igs+'<span>@'+E(INFO.instagram)+'</span></a><span class="mid">Arga Café &nbsp;•&nbsp; Coffee &nbsp;•&nbsp; Games &nbsp;•&nbsp; Fun</span><span>'+E(T3("با آرگا، متفاوت تجربه کنید ...","Experience it differently, with Arga ...","لەگەڵ ئارگا، جیاواز تاقی بکەرەوە ..."))+' <span class="heart">♥</span></span></footer>';
   root.innerHTML=h;
-  initCanvases();initMenu();initTag();paintDyn();showRoute(route,true);if(mus)initMusic();
+  initCanvases();initMenu();dotImgs();initTag();paintDyn();showRoute(route,true);if(mus)initMusic();
 }
 function initCanvases(){
   root.querySelectorAll("canvas[data-ic]").forEach(function(cv){
@@ -209,6 +209,25 @@ function initTag(){
   if(typed||reduce()){t.textContent=txt;var u=root.querySelector(".tag u");if(u)u.style.display="none";typed=true;return}
   var k=0;(function step(){if(!root||!root.contains(t))return;t.textContent=txt.slice(0,++k);if(k<txt.length)setTimeout(step,70);else typed=true})();
 }
+function dotImgs(){
+  if(!root)return;
+  [].forEach.call(root.querySelectorAll(".ph img,.mini img"),function(im){
+    if(im.dataset.dt)return;im.dataset.dt=1;
+    var mini=!!im.closest(".mini"),gw=mini?22:52;
+    function go(){try{
+      var o=document.createElement("canvas");o.width=o.height=gw;var g=o.getContext("2d",{willReadFrequently:true});
+      var w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return;var m=Math.min(w,h);
+      g.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,gw,gw);
+      var d=g.getImageData(0,0,gw,gw).data,S=mini?62:Math.max(120,im.parentNode.clientWidth||160),dpr=Math.min(2,window.devicePixelRatio||1),px=Math.round(S*dpr),cv=document.createElement("canvas");
+      cv.width=cv.height=px;cv.className="dti";var x=cv.getContext("2d"),cw=px/gw;
+      for(var j=0;j<gw;j++)for(var i=0;i<gw;i++){var k=(j*gw+i)*4,l=(.3*d[k]+.59*d[k+1]+.11*d[k+2])/255,r=cw*(.06+.4*l);
+        if(l<.06)continue;x.beginPath();x.arc((i+.5)*cw,(j+.5)*cw,r,0,6.2832);x.fillStyle=l>.7?"rgba(242,182,50,"+(.5+.5*l)+")":"rgba(244,239,230,"+(.3+.7*l)+")";x.fill()}
+      cv.style.cssText=mini?"width:62px;height:62px;border-radius:50%;background:#14100a;border:1.5px dashed rgba(244,239,230,.65)":"width:100%;height:100%;display:block";
+      im.parentNode.replaceChild(cv,im);
+    }catch(e){}}
+    if(im.complete)go();else im.addEventListener("load",go);
+  });
+}
 var curCat="all",curQ="";
 function initMenu(){
   var chips=root.querySelector("[data-chips]");
@@ -219,6 +238,7 @@ function paintGrid(){
   var g=root.querySelector("[data-grid]");if(!g)return;var q=curQ.trim().toLowerCase();
   var list=ITEMS.filter(function(i){return(curCat==="all"||i.c===curCat)&&(!q||(nm(i)+" "+i.n+" "+(ds(i)||"")).toLowerCase().indexOf(q)>-1)});
   g.innerHTML=list.length?list.map(function(i){return'<article class="mi'+(i.off?" off":"")+'" data-id="'+i.id+'" role="button" tabindex="0">'+(i.tag?'<span class="tg">'+E(i.tag)+'</span>':'')+'<div class="ph" data-off="'+E(T3("ناموجود","Unavailable","بەردەست نییە"))+'">'+phHtml(i)+'</div><div class="nm">'+E(nm(i))+'</div><div class="ds">'+E(ds(i)||"")+'</div><div class="pr">'+priceH(i)+'</div></article>'}).join(""):'<p>'+E(T3("موردی پیدا نشد.","Nothing found.","هیچ شتێک نەدۆزرایەوە."))+'</p>';
+dotImgs();
 }
 function paintDyn(){
   var lg=root.querySelector("[data-lg]");if(lg)lg.textContent=DISC?T3("خروج","Sign out","چوونەدەرەوە"):T3("ورود با گوگل","Sign in with Google","چوونەژوورەوە بە گووگڵ");

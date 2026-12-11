@@ -1823,7 +1823,7 @@ const act=()=>{hide();arm()};
     }else{HOME.innerHTML="";built=false;placed=[]}
   }
   function ascOn(){return!!(window.argaAscii&&argaAscii.active())}
-  function loadAsc(){return new Promise(function(ok,no){if(window.argaAscii)return ok();var sc=document.createElement("script");sc.src="ascii.js?v=1";sc.onload=function(){ok()};sc.onerror=function(){no(new Error("ascii"))};document.head.appendChild(sc)})}
+  function loadAsc(){return new Promise(function(ok,no){if(window.argaAscii)return ok();var sc=document.createElement("script");sc.src="ascii.js?v=2";sc.onload=function(){ok()};sc.onerror=function(){no(new Error("ascii"))};document.head.appendChild(sc)})}
   async function setTpl(n,quiet){
     if(n==="ascii"){
       if(ascOn())return;
