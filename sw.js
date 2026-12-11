@@ -1,6 +1,6 @@
 /* Service worker: اجازه‌ی نصب + باز شدن سایت بدون اینترنت.
    صفحه‌ی اصلی اول از اینترنت گرفته می‌شود (تا تغییرات جدید زود دیده شود) و اگر نبود از حافظه. */
-const V = "arga-v278";
+const V = "arga-v279";
 const SHELL = ["./", "manifest.webmanifest", "images/logo-96.png", "images/lock.webp", "images/paper.webp", "images/paper-orig.webp", "images/paper-strip.webp", "images/nf-home.webp", "images/nf-lobby.webp", "images/logo-192.png", "images/favicon.png", "fonts/Vazirmatn-VF.woff2", "fonts/MetalMania-digits.ttf", "fonts/Creepster.woff"];
 
 self.addEventListener("install", e => {

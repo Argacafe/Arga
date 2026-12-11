@@ -463,11 +463,20 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       <details class="trd" id="diceBox"><summary>تاس جایگزین گالری (جایزه با جفت ۶)</summary>
       <label class="tg2"><span>نمایش تاس به‌جای دکمه‌ی گالری سایت</span><input type="checkbox" id="swDice"></label>
       <div id="diceOpts">
+      <p class="mut" style="margin:0 0 10px;font-size:12px">مشتری گوشی را تکان می‌دهد و دو تاس داخل خود سایت می‌افتند، با صدای تاس. روی کامپیوتر یا اگر تکان کار نکرد، با زدن دکمه‌ی تاس.</p>
+      <label class="tg2"><span>صدای تاس</span><input type="checkbox" id="dcSnd"></label>
       <div class="lbl">هدیه</div><input id="dcPrize" placeholder="مثلاً یک قهوه‌ی رایگان" style="margin:0 0 10px">
       <div class="lbl">شانس برنده شدن: یک به <span id="dcNv" class="mut"></span></div>
       <input id="dcN" type="number" inputmode="numeric" min="2" max="100000" style="max-width:140px;margin:0 0 4px">
-      <p class="mut" style="margin:0 0 10px;font-size:12px">عدد بزرگ‌تر یعنی سخت‌تر. با تاس معمولی شانس جفت ۶ یک به ۳۶ است. اینجا خودت تعیین می‌کنی؛ تاس‌ها فقط وقتی جفت ۶ نشان می‌دهند که این شانس بخورد و در بقیه‌ی پرتاب‌ها هیچ‌وقت جفت ۶ نمی‌آیند.</p>
-      <div class="lbl">حداکثر پرتاب برای هر نفر در روز</div><input id="dcTries" type="number" inputmode="numeric" min="1" max="500" style="max-width:140px;margin:0 0 8px">
+      <p class="mut" style="margin:0 0 10px;font-size:12px">عدد بزرگ‌تر یعنی سخت‌تر. با تاس معمولی شانس جفت ۶ یک به ۳۶ است. اینجا خودت تعیین می‌کنی: تاس‌ها فقط وقتی جفت ۶ نشان می‌دهند که این شانس بخورد و در بقیه‌ی پرتاب‌ها هیچ‌وقت جفت ۶ نمی‌آید.</p>
+      <div class="lbl">حداکثر پرتاب برای هر نفر در روز</div><input id="dcTries" type="number" inputmode="numeric" min="1" max="500" style="max-width:140px;margin:0 0 10px">
+      <div class="lbl" style="margin-top:4px">متن‌ها (در جاهایی که لازم است: {p} = هدیه، {n} = پرتاب باقی‌مانده)</div>
+      <div class="lbl">پیام راهنما (بار اول که دکمه‌ی تاس را می‌زند)</div><input data-dt="intro" style="margin:0 0 8px">
+      <div class="lbl">پیام وقتی نیامد</div><input data-dt="lose" style="margin:0 0 8px">
+      <div class="lbl">عنوان برد</div><input data-dt="winTitle" style="margin:0 0 8px">
+      <div class="lbl">برچسب کد</div><input data-dt="codeLbl" style="margin:0 0 8px">
+      <div class="lbl">توضیح زیر کد</div><input data-dt="winNote" style="margin:0 0 8px">
+      <div class="lbl">پیام وقتی پرتاب‌های امروز تمام شد</div><input data-dt="done" style="margin:0 0 8px">
       <p class="mut" style="margin:0;font-size:12px">برنده یک کد و ساعت می‌بیند که باید به پیشخوان نشان بدهد. چون بازی داخل مرورگر مشتری اجرا می‌شود، همیشه کد و ساعت را هنگام تحویل هدیه چک کن (هر نفر در روز فقط یک‌بار می‌تواند ببرد).</p>
       </div></details>
       <details class="trd"><summary>شکل و ترتیب دکمه‌ی تاس</summary>
@@ -1261,12 +1270,15 @@ $("#dgWReset").onclick=async()=>{if(!confirm("به فهرست پیش‌فرض ب
 $("#swDg").addEventListener("change",e=>{if(e.target.checked&&!$("#dgWords").value)load()});
 })();
 
-function fillDice(){const d=SITE.dice||{};$("#swDice").checked=!!d.on;$("#dcPrize").value=d.prize||"";$("#dcN").value=d.n||300;$("#dcTries").value=d.tries||15;$("#dcNv").textContent=fa(d.n||300);$("#diceOpts").style.display=d.on?"":"none"}
+const DDEF={intro:"گوشی را تکان بده تا تاس بیفتد! اگه هر دو ۶ بیاد، {p} مال توئه 🎁",lose:"نشد! {n} بار دیگه شانس داری",winTitle:"برنده شدی! 🎉",winNote:"این پیام را به پیشخوان نشان بده",codeLbl:"کد",done:"برای امروز تمام شد؛ فردا دوباره بیا 🙂"};
+function fillDice(){const d=SITE.dice||{},t=d.t||{};$("#swDice").checked=!!d.on;$("#dcSnd").checked=d.snd!==0;$("#dcPrize").value=d.prize||"";$("#dcN").value=d.n||300;$("#dcTries").value=d.tries||15;$("#dcNv").textContent=fa(d.n||300);$("#diceOpts").style.display=d.on?"":"none";document.querySelectorAll("[data-dt]").forEach(i=>i.value=t[i.dataset.dt]||DDEF[i.dataset.dt])}
 function dcSave(k,v){SITE.dice=SITE.dice||{on:0,n:300,prize:"",tries:15};SITE.dice[k]=v;bar()}
 $("#swDice").onchange=e=>{dcSave("on",e.target.checked?1:0);$("#diceOpts").style.display=e.target.checked?"":"none"};
+$("#dcSnd").onchange=e=>dcSave("snd",e.target.checked?1:0);
 $("#dcPrize").oninput=e=>dcSave("prize",e.target.value.trim());
 $("#dcN").oninput=e=>{const v=Math.round(+enDigits(e.target.value));if(v>=2&&v<=100000){dcSave("n",v);$("#dcNv").textContent=fa(v)}};
 $("#dcTries").oninput=e=>{const v=Math.round(+enDigits(e.target.value));if(v>=1&&v<=500)dcSave("tries",v)};
+document.querySelectorAll("[data-dt]").forEach(i=>i.oninput=()=>{const d=SITE.dice=SITE.dice||{on:0,n:300,prize:"",tries:15};d.t=d.t||{};const v=i.value.trim();if(v&&v!==DDEF[i.dataset.dt])d.t[i.dataset.dt]=v;else delete d.t[i.dataset.dt];bar()});
 $("#swHs").onchange=e=>{SITE.hs=e.target.checked?1:0;bar()};
 $("#swHint").onchange=e=>{SITE.hint=e.target.checked?1:0;bar();renderInfo()};
 $("#hintSec").oninput=e=>{const v=Math.round(+enDigits(e.target.value));if(v>=5&&v<=600){SITE.hintSec=v;bar()}};
@@ -1661,6 +1673,6 @@ if(TOKEN)load().catch(e=>{
 else showLogin();
 </script>
 <script src="qr.js"></script>
-<script src="admin-pro.js?v=14"></script>
+<script src="admin-pro.js?v=15"></script>
 </body>
 </html>
