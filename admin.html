@@ -333,6 +333,7 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
 .chip{margin-inline-start:8px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(128,128,128,.18);color:var(--mut);white-space:nowrap}
 .setq{display:block;width:100%;box-sizing:border-box;margin:0 0 12px}
 .qb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid #bbb;background:#fff;color:#666;font:12px/1 inherit;padding:0;margin:0 6px;cursor:pointer;vertical-align:middle}.qb.on{background:#444;color:#fff;border-color:#444}
+.dg{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 8px;color:#999;font-size:20px;line-height:1;flex:none}.dg:active{cursor:grabbing}.dragging{opacity:.35}.dr-b{box-shadow:0 -3px 0 #c9892b}.dr-a{box-shadow:0 3px 0 #c9892b}
 </style>
 </head>
 <body>
@@ -647,7 +648,7 @@ function render(){
     return '<details class="card cat" '+(f||c._open?"open":"")+' data-c="'+ci+'"><summary><input class="ord" type="number" min="1" max="'+CATS.length+'" value="'+(ci+1)+'" data-ord="'+ci+'" inputmode="numeric" aria-label="شماره‌ی ترتیب دسته"><span>'+esc(c.t)+'</span><span class="n">'+fa(c.items.length)+' آیتم</span></summary>'+
       catPanel(c)+items.map(x=>itemHtml(ci,x.ii,x.i)).join("")+
       '<button class="add" data-add="'+ci+'">آیتم جدید</button></details>'}).join("");
-  fillScope();bar();
+  fillScope();bar();decorDrag();
 }
 function fillScope(){
   const sel=$("#bkScope"),v=sel.value;
@@ -1168,6 +1169,53 @@ document.getElementById("lockMgr").addEventListener("click",e=>{
   if(e.target.closest("[data-lkrm]")){it.lk="";done()}
   else if(e.target.closest("[data-lkset]"))lockPicker(it.lk,"عکس قفل «"+it.n+"»",true,v=>{it.lk=v;done()});
 });
+
+/* ---- ترتیب با گرفتن و کشیدن ---- */
+function decorDrag(){
+  document.querySelectorAll("#cats details.cat>summary").forEach(s=>{if(s.querySelector(".dg"))return;const d=document.createElement("span");d.className="dg";d.textContent="⠿";d.dataset.k="c";d.setAttribute("aria-label","گرفتن و جابه‌جایی دسته");s.insertBefore(d,s.firstChild)});
+  document.querySelectorAll("#cats .it>.row").forEach(r=>{if(r.querySelector(".dg"))return;const d=document.createElement("span");d.className="dg";d.textContent="⠿";d.dataset.k="i";d.setAttribute("aria-label","گرفتن و جابه‌جایی آیتم");r.insertBefore(d,r.firstChild)});
+}
+(function(){
+  const box=$("#cats");let st=null;
+  const clr=()=>box.querySelectorAll(".dr-b,.dr-a").forEach(e=>e.classList.remove("dr-b","dr-a"));
+  box.addEventListener("click",e=>{if(e.target.closest(".dg")){e.preventDefault();e.stopPropagation()}},true);
+  box.addEventListener("pointerdown",e=>{
+    const g=e.target.closest(".dg");if(!g||e.button>0)return;e.preventDefault();
+    const src=g.closest(g.dataset.k==="c"?"details.cat":".it");
+    st={k:g.dataset.k,src,t:null,pos:"b",y:e.clientY};
+    src.classList.add("dragging");try{g.setPointerCapture(e.pointerId)}catch(x){}
+  });
+  box.addEventListener("pointermove",e=>{
+    if(!st)return;e.preventDefault();st.y=e.clientY;
+    const el=document.elementFromPoint(e.clientX,e.clientY);clr();st.t=null;if(!el)return;
+    let t=null;
+    if(st.k==="c")t=el.closest("details.cat");
+    else{t=el.closest(".it");if(!t){const s=el.closest("details.cat>summary");if(s)t=s.parentNode}}
+    if(!t||t===st.src)return;
+    const isCat=t.matches("details.cat"),r=(isCat&&st.k==="i"?t.querySelector("summary"):t).getBoundingClientRect();
+    st.pos=(st.k==="i"&&isCat)?"in":(e.clientY<r.top+r.height/2?"b":"a");
+    st.t=t;(isCat&&st.k==="i"?t.querySelector("summary"):t).classList.add(st.pos==="a"?"dr-a":"dr-b");
+  },{passive:false});
+  (function loop(){if(st){const y=st.y,h=innerHeight;if(y<80)scrollBy(0,-14);else if(y>h-80)scrollBy(0,14)}requestAnimationFrame(loop)})();
+  const end=e=>{
+    if(!st)return;const s=st;st=null;clr();s.src.classList.remove("dragging");
+    if(e.type==="pointercancel"||!s.t)return;
+    if(s.k==="c"){
+      const from=+s.src.dataset.c,to0=+s.t.dataset.c;if(to0===from)return;
+      const c=CATS.splice(from,1)[0],ref=to0>from?to0-1:to0;CATS.splice(s.pos==="a"?ref+1:ref,0,c);
+    }else{
+      const sc=CATS[+s.src.dataset.c],it=sc.items.splice(+s.src.dataset.i,1)[0];
+      if(s.t.matches("details.cat")){const tc=CATS[+s.t.dataset.c];tc._open=true;tc.items.unshift(it)}
+      else{
+        const tc=CATS[+s.t.dataset.c];let ti=+s.t.dataset.i;
+        if(tc===sc&&+s.src.dataset.i<ti)ti--;
+        tc.items.splice(s.pos==="a"?ti+1:ti,0,it);tc._open=true;
+      }
+    }
+    render();
+  };
+  box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end);
+})();
 $("#cats").addEventListener("click",e=>{if(e.target.closest("[data-ord]")){e.stopPropagation();e.preventDefault()}},true);
 $("#cats").addEventListener("keydown",e=>{if(e.target.closest("[data-ord]")){e.stopPropagation();if(e.key==="Enter"){e.preventDefault();e.target.blur()}}},true);
 $("#cats").addEventListener("change",e=>{const o=e.target.closest("[data-ord]");if(!o)return;e.stopPropagation();
