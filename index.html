@@ -816,7 +816,7 @@ function openGallery(){
 })();
 const DPIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const DROT={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
-const DDEF={intro:"گوشی را تکان بده تا تاس بیفتد! اگه هر دو ۶ بیاد، {p} مال توئه 🎁",lose:"نشد! {n} بار دیگه شانس داری",winTitle:"برنده شدی! 🎉",winNote:"این پیام را به پیشخوان نشان بده",codeLbl:"کد",done:"برای امروز تمام شد؛ فردا دوباره بیا 🙂"};
+const DDEF={intro:"گوشی را تکان بده تا تاس بیفتد! اگه هر دو ۶ بیاد، {p} مال توئه 🎁",lose:"{n} 🎲 مانده",winTitle:"برنده شدی! 🎉",winNote:"این پیام را به پیشخوان نشان بده",codeLbl:"کد",done:"برای امروز تمام شد؛ فردا دوباره بیا 🙂"};
 function diceFaces(){return[1,2,3,4,5,6].map(n=>`<div class="fc fc${n}">${[0,1,2,3,4,5,6,7,8].map(i=>`<b${DPIP[n].includes(i)?' class="p"':""}></b>`).join("")}</div>`).join("")}
 function diceDay(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function diceGet(){try{const s=JSON.parse(localStorage.getItem("arga_dice")||"{}");return s.d===diceDay()?s:{d:diceDay(),n:0}}catch(e){return{d:diceDay(),n:0}}}
@@ -861,33 +861,45 @@ function rollDice(){
   if(!win){do{va=1+Math.floor(Math.random()*6);vc=1+Math.floor(Math.random()*6)}while(va===6&&vc===6)}
   dBusy=true;S.n++;diceSet(S);
   const L=dLayer();[].forEach.call(L.querySelectorAll(".dwrap"),e=>e.remove());const old=$("#dPill");if(old)old.remove();
-  const W=innerWidth,H=innerHeight,vals=[va,vc],ds=[];
+  const W=innerWidth,H=innerHeight,vals=[va,vc],ds=[],SZ=69,XM=W-SZ-6,FB=H-SZ-92;
   vals.forEach((v,k)=>{
     const w=document.createElement("div");w.className="dwrap";w.innerHTML='<div class="die">'+diceFaces()+'</div>';L.appendChild(w);
-    ds.push({w,d:w.firstChild,v,x:W*(k?.6+Math.random()*.2:.2+Math.random()*.2)-43,y:-120-k*90,vx:(Math.random()-.5)*160,vy:0,fl:H*(.5+Math.random()*.22),rx:Math.random()*360,ry:Math.random()*360,wx:(600+Math.random()*700)*(Math.random()<.5?-1:1),wy:(600+Math.random()*700)*(Math.random()<.5?-1:1),done:0,bn:0});
+    const dir=(k?-1:1)*(Math.random()<.8?1:-1);
+    ds.push({w,d:w.firstChild,v,x:Math.max(6,Math.min(XM,W*(k?.62:.2)+Math.random()*W*.16)),y:-110-k*80,vx:dir*(120+Math.random()*230),vy:200+Math.random()*250,fl:Math.max(H*.42,Math.min(FB,H*(.5+Math.random()*.25))),rx:Math.random()*360,ry:Math.random()*360,wx:(500+Math.random()*600)*(Math.random()<.5?-1:1),wy:(400+Math.random()*500)*(Math.random()<.5?-1:1),done:0,bn:0,roll:0});
   });
-  for(let i=0;i<5;i++)setTimeout(()=>clack(.18+Math.random()*.15),i*90);
+  for(let i=0;i<5;i++)setTimeout(()=>clack(.15+Math.random()*.15),i*95);
   try{navigator.vibrate&&navigator.vibrate([25,40,25,40,60])}catch(e){}
   let last=performance.now();
   (function step(now){
     const dt=Math.min(.033,(now-last)/1000);last=now;let alive=0;
     ds.forEach(o=>{if(o.done)return;alive++;
-      o.vy+=2300*dt;o.y+=o.vy*dt;o.x+=o.vx*dt;o.rx+=o.wx*dt;o.ry+=o.wy*dt;
-      if(o.x<0){o.x=0;o.vx=Math.abs(o.vx)}if(o.x>W-86){o.x=W-86;o.vx=-Math.abs(o.vx)}
-      if(o.y>o.fl){o.y=o.fl;const sp=o.vy;o.vy=-sp*.42;o.vx*=.7;o.wx*=.55;o.wy*=.55;o.bn++;clack(Math.min(1,sp/1500)*.9);
-        if(Math.abs(sp)<260||o.bn>4){o.done=1;const t=DROT[o.v],f=(c,g)=>g+360*Math.round((c-g)/360);
-          o.d.style.transition="transform .45s ease-out";o.rx=f(o.rx,t[0]);o.ry=f(o.ry,t[1]);o.d.style.transform=`rotateX(${o.rx}deg) rotateY(${o.ry}deg)`;
-          o.w.style.transform=`translate3d(${o.x}px,${o.y}px,0) scale(.8)`;setTimeout(()=>clack(.35),200);return}}
+      if(!o.roll){o.vy+=2600*dt;o.vx*=1-.35*dt;o.y+=o.vy*dt}
+      o.x+=o.vx*dt;o.rx+=o.wx*dt;o.ry+=o.wy*dt;
+      if(o.x<6){o.x=6;o.vx=Math.abs(o.vx)*.6;o.wy*=-.6;clack(.25)}
+      if(o.x>XM){o.x=XM;o.vx=-Math.abs(o.vx)*.6;o.wy*=-.6;clack(.25)}
+      if(!o.roll&&o.y>=o.fl){
+        const sp=o.vy;o.y=o.fl;o.bn++;clack(Math.min(1,sp/1400)*.85);
+        if(sp<380||o.bn>5){o.roll=1;o.vy=0}
+        else{o.vy=-sp*.48;o.vx*=.78;o.wx=o.wx*.5+(Math.random()-.5)*260;o.wy=o.wy*.5+o.vx*1.4}
+      }
+      if(o.roll){
+        o.vx*=1-3.4*dt;o.wy=o.vx*1.5;o.wx*=1-5*dt;
+        if(Math.abs(o.vx)<14&&Math.abs(o.wx)<40){
+          o.done=1;const t=DROT[o.v],f=(c,g)=>g+360*Math.round((c-g)/360);
+          o.d.style.transition="transform .5s cubic-bezier(.2,.8,.3,1)";o.rx=f(o.rx,t[0]);o.ry=f(o.ry,t[1]);
+          o.d.style.transform=`rotateX(${o.rx}deg) rotateY(${o.ry}deg)`;o.w.style.transform=`translate3d(${o.x}px,${o.y}px,0) scale(.8)`;
+          setTimeout(()=>clack(.3),180);return}
+      }
       o.d.style.transform=`rotateX(${o.rx}deg) rotateY(${o.ry}deg)`;
       o.w.style.transform=`translate3d(${o.x}px,${o.y}px,0) scale(.8)`;
     });
-    if(alive)requestAnimationFrame(step);else setTimeout(finish,520);
+    if(alive)requestAnimationFrame(step);else setTimeout(finish,650);
   })(last);
   function finish(){
     if(win){const x=new Uint32Array(1);crypto.getRandomValues(x);S.win={c:String(1000+x[0]%9000),t:Date.now()};diceSet(S);dPill(winHtml(S),1,0);try{navigator.vibrate&&navigator.vibrate([80,50,80,50,160])}catch(e){}}
-    else dPill(va+" + "+vc+" — "+eh(S.n>=MAX?dTxt("done"):dTxt("lose",MAX-S.n)),0,3800);
+    else dPill(va+" + "+vc+" — "+eh(S.n>=MAX?dTxt("done"):dTxt("lose",MAX-S.n)),0,7500);
     dBusy=false;
-    setTimeout(()=>{const L=$("#dLayer");if(!L)return;L.classList.add("fade");setTimeout(()=>{[].forEach.call(L.querySelectorAll(".dwrap"),e=>e.remove());if(!L.querySelector(".dpill"))L.remove()},650)},win?6000:3600);
+    setTimeout(()=>{const L=$("#dLayer");if(!L)return;L.classList.add("fade");setTimeout(()=>{[].forEach.call(L.querySelectorAll(".dwrap"),e=>e.remove());if(!L.querySelector(".dpill"))L.remove()},650)},win?14000:7000);
   }
 }
 function retryImg(im){const k=(+im.dataset.r||0)+1;if(k>4)return;im.dataset.r=k;setTimeout(()=>{im.src=im.src.split("?")[0]+"?r="+k},k*1200)}

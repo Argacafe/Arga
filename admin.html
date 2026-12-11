@@ -1270,7 +1270,7 @@ $("#dgWReset").onclick=async()=>{if(!confirm("به فهرست پیش‌فرض ب
 $("#swDg").addEventListener("change",e=>{if(e.target.checked&&!$("#dgWords").value)load()});
 })();
 
-const DDEF={intro:"گوشی را تکان بده تا تاس بیفتد! اگه هر دو ۶ بیاد، {p} مال توئه 🎁",lose:"نشد! {n} بار دیگه شانس داری",winTitle:"برنده شدی! 🎉",winNote:"این پیام را به پیشخوان نشان بده",codeLbl:"کد",done:"برای امروز تمام شد؛ فردا دوباره بیا 🙂"};
+const DDEF={intro:"گوشی را تکان بده تا تاس بیفتد! اگه هر دو ۶ بیاد، {p} مال توئه 🎁",lose:"{n} 🎲 مانده",winTitle:"برنده شدی! 🎉",winNote:"این پیام را به پیشخوان نشان بده",codeLbl:"کد",done:"برای امروز تمام شد؛ فردا دوباره بیا 🙂"};
 function fillDice(){const d=SITE.dice||{},t=d.t||{};$("#swDice").checked=!!d.on;$("#dcSnd").checked=d.snd!==0;$("#dcPrize").value=d.prize||"";$("#dcN").value=d.n||300;$("#dcTries").value=d.tries||15;$("#dcNv").textContent=fa(d.n||300);$("#diceOpts").style.display=d.on?"":"none";document.querySelectorAll("[data-dt]").forEach(i=>i.value=t[i.dataset.dt]||DDEF[i.dataset.dt])}
 function dcSave(k,v){SITE.dice=SITE.dice||{on:0,n:300,prize:"",tries:15};SITE.dice[k]=v;bar()}
 $("#swDice").onchange=e=>{dcSave("on",e.target.checked?1:0);$("#diceOpts").style.display=e.target.checked?"":"none"};
