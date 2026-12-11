@@ -191,6 +191,21 @@ nav.bottom button.on svg{stroke-width:2.6}
 .gal-grid img{width:100%;aspect-ratio:1;object-fit:cover;cursor:pointer;display:block}
 .gal-view{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;display:none;align-items:center;justify-content:center;z-index:70}
 .gal-view.show{display:flex}
+.dice-view{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(14,10,6,.95);display:none;align-items:center;justify-content:center;z-index:70;color:#f4efe6;text-align:center;padding:16px;overflow:auto}
+.dice-view.show{display:flex}.dice-view .dx{position:absolute;top:16px;left:16px;color:#fff;font-size:26px}
+.dice-box{width:100%;max-width:380px}.dice-box h2{margin:0 0 6px;font-size:24px}.dice-box .dsub{margin:0 0 18px;font-size:14px;opacity:.85;line-height:1.7}
+.dstage{display:flex;justify-content:center;gap:34px;height:150px;align-items:center;perspective:700px}
+.dwrap{width:86px;height:86px}.dwrap.hop{animation:dhop 1.6s ease-out}
+@keyframes dhop{0%{transform:translateY(0)}18%{transform:translateY(-70px)}40%{transform:translateY(0)}55%{transform:translateY(-22px)}70%{transform:translateY(0)}82%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+.die{position:relative;width:86px;height:86px;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.15,.7,.2,1)}
+.fc{position:absolute;top:0;left:0;width:86px;height:86px;border-radius:16px;background:#f6f1e6;box-shadow:inset 0 0 0 2px #d9d0bd,inset 0 -6px 12px rgba(0,0,0,.12);display:flex;flex-wrap:wrap;padding:9px;box-sizing:border-box;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc b{width:33.33%;height:33.33%;display:flex;align-items:center;justify-content:center}.fc b.p:after{content:"";width:15px;height:15px;border-radius:50%;background:#1a1410;box-shadow:inset 0 2px 3px rgba(255,255,255,.2)}
+.fc1 b.p:after{background:#c0392b;width:19px;height:19px}
+.fc1{transform:translateZ(43px)}.fc6{transform:rotateY(180deg) translateZ(43px)}.fc3{transform:rotateY(90deg) translateZ(43px)}.fc4{transform:rotateY(-90deg) translateZ(43px)}.fc2{transform:rotateX(90deg) translateZ(43px)}.fc5{transform:rotateX(-90deg) translateZ(43px)}
+.droll{margin:6px 0 10px;padding:13px 30px;border-radius:14px;background:var(--accent,#d4a017);color:#1a1410;font:inherit;font-weight:800;font-size:17px}.droll:disabled{opacity:.5}
+.dleft{font-size:12px;opacity:.7;min-height:18px}.dmsg{min-height:26px;margin:4px 0;font-size:15px}
+.dwin{margin:12px auto 0;padding:14px;border:2px dashed #f2b632;border-radius:16px;background:rgba(242,182,50,.1);line-height:1.9}.dwin b{font-size:20px;color:#f2b632}
+
 .gal-view img{max-width:100%;max-height:100%;object-fit:contain}
 .gal-view.reels{display:none;align-items:stretch;justify-content:center}.gal-view.reels.show{display:flex}
 .reel-sc{width:100%;max-width:560px;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
@@ -559,6 +574,7 @@ svg.hb path{fill:#e0245e;stroke:currentColor;animation:heartRW 2.8s ease-in-out 
 
 <div class="modal" id="modal"><div class="card" id="card"></div></div>
 <div class="gal-view" id="galView"><button data-closeGal>✕</button><img id="galImg" alt=""></div>
+<div class="dice-view" id="diceView"></div>
 <div class="inst" id="inst" role="dialog" aria-label="نصب اپلیکیشن"><img src="images/logo-96.png" alt=""><div class="tx"><b>نصب اپلیکیشن</b><span>منو را مستقیم از صفحه‌ی گوشی‌تان باز کنید.</span></div><button class="go" id="instGo">نصب</button><button class="no" id="instNo">بعداً</button></div>
 <div class="toast" id="toast"></div>
 
@@ -794,6 +810,51 @@ function openGallery(){
   v.innerHTML=`<button data-closeGal aria-label="${tr("بستن")}">✕</button><div class="reel-sc">${GALLERY.map((src,idx)=>`<section class="reel"><img src="${src}" alt="" ${idx?'loading="lazy"':""} draggable="false" onerror="retryImg(this)"><div class="reel-cap"><img class="reel-av" src="images/logo-96.png" alt=""><div><b>${eh(INFO.instagram)}</b><span>${eh(nI("name"))}</span></div></div><i class="reel-n">${fa(idx+1)}/${fa(n)}</i></section>`).join("")}</div>`;
   openLayer(v);v.querySelector(".reel-sc").scrollTop=0;
 }
+
+/* ---- تاس ---- */
+(function(){
+  const D=SITE.dice;if(!D||!D.on)return;
+  const b=document.querySelector('[data-nav="gallery"]');if(!b)return;
+  b.dataset.nav="dice";b.setAttribute("aria-label","تاس");
+  b.innerHTML='<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></svg>';
+})();
+const DPIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const DROT={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
+function diceFaces(){return[1,2,3,4,5,6].map(n=>`<div class="fc fc${n}">${[0,1,2,3,4,5,6,7,8].map(i=>`<b${DPIP[n].includes(i)?' class="p"':""}></b>`).join("")}</div>`).join("")}
+function diceDay(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function diceGet(){try{const s=JSON.parse(localStorage.getItem("arga_dice")||"{}");return s.d===diceDay()?s:{d:diceDay(),n:0}}catch(e){return{d:diceDay(),n:0}}}
+function diceSet(s){try{localStorage.setItem("arga_dice",JSON.stringify(s))}catch(e){}}
+function openDice(){
+  const D=SITE.dice||{},N=Math.max(2,Math.round(+D.n)||300),MAX=Math.max(1,Math.round(+D.tries)||15),PR=D.prize||"یک نوشیدنی رایگان";
+  let S=diceGet(),busy=false;const rot={d1:[0,0],d2:[0,0]};
+  const v=$("#diceView");
+  v.innerHTML=`<button class="dx" data-closeDice aria-label="${tr("بستن")}">✕</button><div class="dice-box"><h2>🎲 ${tr("تاس بنداز!")}</h2><p class="dsub">${eh(tr("اگه هر دو تاس ۶ بیاد، این هدیه مال توئه:"))}<br><b>🎁 ${eh(PR)}</b></p><div class="dstage"><div class="dwrap" id="w1"><div class="die" id="d1">${diceFaces()}</div></div><div class="dwrap" id="w2"><div class="die" id="d2">${diceFaces()}</div></div></div><button class="droll" id="dRoll">${tr("بنداز")}</button><div class="dmsg" id="dMsg"></div><div class="dleft" id="dLeft"></div><div id="dWin"></div></div>`;
+  const set=(id,val,spin)=>{const e=$("#"+id),t=DROT[val],c=rot[id];
+    const f=(cur,tg)=>tg+360*(Math.ceil((cur-tg)/360)+(spin?2+Math.floor(Math.random()*2):0));
+    rot[id]=[f(c[0],t[0]),f(c[1],t[1])];e.style.transform=`rotateX(${rot[id][0]}deg) rotateY(${rot[id][1]}deg)`};
+  const showWin=()=>{if(!S.win)return;const w=new Date(S.win.t),hm=String(w.getHours()).padStart(2,"0")+":"+String(w.getMinutes()).padStart(2,"0");
+    $("#dWin").innerHTML=`<div class="dwin">🎉 <b>${tr("برنده شدی!")}</b><br>🎁 ${eh(PR)}<br>${tr("کد")}: <b dir="ltr">${eh(S.win.c)}</b> · ${hm}<br><small>${tr("این صفحه را به پیشخوان نشان بده")}</small></div>`};
+  const left=()=>{$("#dLeft").textContent=S.win?"":tr("تعداد تاس امروز")+": "+fa(Math.max(0,MAX-S.n))};
+  set("d1",1,0);set("d2",1,0);left();showWin();
+  if(S.win||S.n>=MAX)$("#dRoll").disabled=true;
+  if(S.n>=MAX&&!S.win)$("#dMsg").textContent=tr("برای امروز تمام شد؛ فردا دوباره بیا 🙂");
+  $("#dRoll").onclick=()=>{
+    if(busy||S.win||S.n>=MAX)return;busy=true;$("#dRoll").disabled=true;$("#dMsg").textContent="";
+    const r=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(r);
+    const win=r[0]%N===0;let a=6,c=6;
+    if(!win){do{a=1+Math.floor(Math.random()*6);c=1+Math.floor(Math.random()*6)}while(a===6&&c===6)}
+    set("d1",a,1);set("d2",c,1);["w1","w2"].forEach(i=>{const w=$("#"+i);w.classList.remove("hop");void w.offsetWidth;w.classList.add("hop")});
+    try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
+    S.n++;
+    setTimeout(()=>{
+      if(win){const x=new Uint32Array(1);crypto.getRandomValues(x);S.win={c:String(1000+x[0]%9000),t:Date.now()};$("#dMsg").textContent="🎉🎉🎉";showWin()}
+      else{$("#dMsg").textContent=a+" + "+c+" — "+tr("نشد! دوباره امتحان کن")}
+      diceSet(S);left();busy=false;$("#dRoll").disabled=!!(S.win||S.n>=MAX);
+      if(!S.win&&S.n>=MAX)$("#dMsg").textContent=tr("برای امروز تمام شد؛ فردا دوباره بیا 🙂");
+    },1750);
+  };
+  openLayer(v);
+}
 function retryImg(im){const k=(+im.dataset.r||0)+1;if(k>4)return;im.dataset.r=k;setTimeout(()=>{im.src=im.src.split("?")[0]+"?r="+k},k*1200)}
 function openInfo(){
   $("#card").innerHTML=`<div class="info"><button style="float:left;font-size:22px" data-close>✕</button>
@@ -867,6 +928,7 @@ document.addEventListener("click",e=>{
   const zb=t.closest("[data-zoom]");if(zb){setZoom(+zb.dataset.zoom);return}
   const fb=t.closest("[data-font]");if(fb){applyFont(+fb.dataset.font);closeLayer($("#modal"));return}
   if(t.closest("[data-close]")||t===$("#modal")){closeLayer($("#modal"));return}
+  if(t.closest("[data-closeDice]")||t===$("#diceView")){closeLayer($("#diceView"));return}
   if(t.closest("[data-closeGal]")||t===$("#galView")){closeLayer($("#galView"));return}
   const g=t.closest("[data-gal]");if(g){$("#galImg").src=GALLERY[+g.dataset.gal];openLayer($("#galView"));return}
   const pm=t.closest(".media");
@@ -885,11 +947,12 @@ document.addEventListener("click",e=>{
   const tab=t.closest(".tabs button");if(tab){if(view!==tab.dataset.view)animDir=0;view=tab.dataset.view;$$(".tabs button").forEach(b=>b.classList.toggle("on",b===tab));render();return}
   const nav=t.closest("[data-nav]");
   if(nav){
-    const n=nav.dataset.nav;if(n!=="gallery")setNav(n);
+    const n=nav.dataset.nav;if(n!=="gallery"&&n!=="dice")setNav(n);
     if(n==="home"||n==="all"){onlyFav=false;cat="all";query="";$("#q").value="";$("#searchBox").classList.remove("show");render();window.scrollTo({top:0,behavior:"smooth"})}
     if(n==="search"){$("#searchBox").classList.add("show");$("#q").focus()}
     if(n==="fav"){onlyFav=true;cat="all";render();window.scrollTo({top:0,behavior:"smooth"});if(!favs.size)toast("آیتم‌هایی که دوست داری لایک کن")}
     if(n==="gallery")openGallery();
+    if(n==="dice")openDice();
     if(n==="info")openInfo();
   }
 });
