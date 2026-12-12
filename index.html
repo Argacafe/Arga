@@ -1788,39 +1788,54 @@ setTimeout(()=>{["stand","sleep"].forEach(p=>{const i=new Image();i.src=src(p)})
 })();
 </script>
 <style>
-#ghand{position:fixed;left:0;top:0;width:250px;height:325px;z-index:36;pointer-events:none;opacity:0;will-change:transform,opacity,filter;transition:opacity .35s ease,filter .5s ease;filter:blur(14px);transform-origin:50% 0}
-#ghand.on{opacity:var(--ho,.5);filter:blur(7px)}
-#ghand svg{width:100%;height:100%;display:block}
+#ghand{position:fixed;left:0;top:0;width:260px;height:355px;z-index:36;pointer-events:none;opacity:0;will-change:transform,opacity;transform-origin:50% 8%;-webkit-mask-image:linear-gradient(#000 0,#000 52%,transparent 96%);mask-image:linear-gradient(#000 0,#000 52%,transparent 96%)}
+#ghand svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible}
+#ghand .hb{filter:blur(13px)}
+#ghand .hs{filter:blur(3px);-webkit-mask-image:linear-gradient(#000 0,#000 26%,transparent 50%);mask-image:linear-gradient(#000 0,#000 26%,transparent 50%)}
 @media(prefers-reduced-motion:reduce){#ghand{display:none}}
 </style>
 <script>
 (function(){
 if(SITE.hand===0||matchMedia("(prefers-reduced-motion: reduce)").matches||!("ontouchstart" in window))return;
+const HAND='<g stroke-linecap="round" stroke-linejoin="round"><path d="M62 160Q112 128 166 158Q186 232 148 286Q108 312 70 286Q38 232 62 160Z"/><path d="M84 160L74 52" stroke-width="25"/><path d="M110 156L108 26" stroke-width="27"/><path d="M137 158L145 46" stroke-width="25"/><path d="M158 176L177 98" stroke-width="21"/><path d="M68 206L18 140" stroke-width="27"/></g>';
 const el=document.createElement("div");el.id="ghand";
-el.innerHTML='<svg viewBox="0 0 200 260" aria-hidden="true"><g fill="#0b0b0b"><rect x="50" y="118" width="100" height="112" rx="42"/><rect x="55" y="34" width="23" height="112" rx="11.5" transform="rotate(-5 66 146)"/><rect x="84" y="14" width="24" height="128" rx="12"/><rect x="113" y="30" width="23" height="114" rx="11.5" transform="rotate(5 124 144)"/><rect x="138" y="68" width="20" height="86" rx="10" transform="rotate(13 148 150)"/><rect x="14" y="128" width="23" height="84" rx="11.5" transform="rotate(-50 40 196)"/></g></svg>';
+el.innerHTML='<svg class="hb" viewBox="0 0 220 320" fill="#0b0b0b" stroke="#0b0b0b" aria-hidden="true">'+HAND+'</svg><svg class="hs" viewBox="0 0 220 320" fill="#0b0b0b" stroke="#0b0b0b" aria-hidden="true">'+HAND+'</svg>';
 document.body.appendChild(el);
+const hb=el.querySelector(".hb"),hs=el.querySelector(".hs");
 const dark=()=>{const c=(getComputedStyle(document.body).backgroundColor.match(/\d+/g)||[255,255,255]).map(Number);return(c[0]*299+c[1]*587+c[2]*114)/1000<128};
-const SC=1.05,TX=96*SC,TY=14*SC;
-let sx=0,sy=0,cx=0,cy=0,px=0,py=0,act=0,shown=0,raf=0,tx=0,ty=0;
-const skip=t=>t&&t.closest&&t.closest("input,textarea,select,dialog,.modal.show,#pick,#galView,.gal-view.show,#dLayer .dwrap");
-function paint(){
-  px+=(cx-px)*.28;py+=(cy-py)*.28;
-  const W=innerWidth,rot=(.5-px/W)*26;
-  el.style.transform="translate3d("+(px-TX)+"px,"+(py-TY)+"px,0) rotate("+rot+"deg) scale("+SC+")";
-  if(act||Math.abs(cx-px)>.5||Math.abs(cy-py)>.5)raf=requestAnimationFrame(paint);else raf=0;
+const K=1.12,TX=108*K*260/220,TY=26*K*355/320;
+let tx=0,ty=0,x=0,y=0,vx=0,vy=0,sx=0,sy=0,act=0,shown=0,p=0,want=0,raf=0,last=0,rot=0,vr=0,dk=0;
+const skip=t=>t&&t.closest&&t.closest("input,textarea,select,dialog,.modal.show,#pick,.gal-view.show");
+function style(){
+  const d=dark();dk=d;el.style.mixBlendMode=d?"screen":"multiply";
+  const f=d?"#a8a8a8":"#0b0b0b";[hb,hs].forEach(s=>{s.setAttribute("fill",f);s.setAttribute("stroke",f)})
 }
+function loop(now){
+  const dt=Math.min(.04,(now-last)/1000||.016);last=now;
+  // spring toward finger: soft, a little lag and overshoot
+  const k=130,c=15;vx+=((tx-x)*k-vx*c)*dt;vy+=((ty-y)*k-vy*c)*dt;x+=vx*dt;y+=vy*dt;
+  const sp=Math.hypot(vx,vy);
+  // tilt follows horizontal motion and the side of the screen
+  const rt=Math.max(-18,Math.min(18,vx*.022))+(.5-tx/innerWidth)*18;vr+=((rt-rot)*90-vr*12)*dt;rot+=vr*dt;
+  // presence eases in (hand comes close to the glass) and out (it pulls away)
+  p+=(want-p)*Math.min(1,dt*(want?9:4.2));
+  const near=p*p*(3-2*p),sc=K*(1.2-.2*near)*(1+Math.min(.07,sp/9000)),lift=(1-near)*(want?26:-34);
+  const sharp=Math.max(.15,1-sp/650);
+  el.style.opacity=(near*(dk?.5:.82)).toFixed(3);
+  hs.style.opacity=(sharp*near).toFixed(3);
+  el.style.transform="translate3d("+(x-TX)+"px,"+(y-TY+lift)+"px,0) rotate("+rot.toFixed(2)+"deg) scale("+sc.toFixed(3)+")";
+  if(want||p>.01||sp>4)raf=requestAnimationFrame(loop);else{raf=0;el.style.opacity=0}
+}
+function ensure(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 function start(e){
   if(e.touches.length!==1||skip(e.target)){act=0;return}
-  const t=e.touches[0];sx=cx=px=t.clientX;sy=cy=py=t.clientY;act=1;shown=0;
+  const t=e.touches[0];sx=tx=t.clientX;sy=ty=t.clientY;act=1;shown=0;
 }
 function move(e){
-  if(!act)return;const t=e.touches[0];if(!t)return;cx=t.clientX;cy=t.clientY;
-  if(!shown&&Math.hypot(cx-sx,cy-sy)>7){
-    shown=1;const d=dark();el.style.mixBlendMode=d?"screen":"multiply";el.firstChild.firstChild.setAttribute("fill",d?"#8d8d8d":"#0b0b0b");el.style.setProperty("--ho",d?".38":".55");
-    el.style.transition="none";el.style.transform="translate3d("+(cx-TX)+"px,"+(cy-TY)+"px,0) scale("+SC+")";void el.offsetWidth;el.style.transition="";el.classList.add("on")}
-  if(shown&&!raf)raf=requestAnimationFrame(paint);
+  if(!act)return;const t=e.touches[0];if(!t)return;tx=t.clientX;ty=t.clientY;
+  if(!shown&&Math.hypot(tx-sx,ty-sy)>7){shown=1;style();x=tx;y=ty+40;vx=vy=0;rot=0;vr=0;want=1;ensure()}
 }
-function end(){act=0;if(shown){shown=0;el.classList.remove("on")}}
+function end(){act=0;if(shown){shown=0;want=0;ensure()}}
 addEventListener("touchstart",start,{passive:true,capture:true});
 addEventListener("touchmove",move,{passive:true,capture:true});
 addEventListener("touchend",end,{passive:true,capture:true});
