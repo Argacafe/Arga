@@ -1724,6 +1724,66 @@ const arm=()=>{clearTimeout(T);if(!shown)T=setTimeout(show,IDLE)};
 const act=()=>{hide();arm()};
 ["pointerdown","touchstart","keydown","scroll","wheel"].forEach(e=>addEventListener(e,act,{passive:true,capture:true}));arm()})();
 </script>
+<style>
+#momo{position:fixed;left:0;bottom:70px;width:92px;z-index:35;pointer-events:none;will-change:transform;opacity:0;transition:opacity .5s}
+#momo.on{opacity:1}#momo.hid{opacity:0!important}
+#momo img{width:100%;display:block;pointer-events:auto;cursor:pointer;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transform-origin:50% 100%}
+#momo .mz{position:absolute;top:-6px;right:4px;font-size:13px;font-weight:700;color:var(--mut);opacity:0;pointer-events:none}
+#momo.sl .mz{animation:mz 2.6s ease-in-out infinite}
+@keyframes mz{0%{opacity:0;transform:translate(0,6px) scale(.7)}30%{opacity:.9}100%{opacity:0;transform:translate(-8px,-26px) scale(1.15)}}
+#momo .mb{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) scale(.8);margin-bottom:4px;white-space:nowrap;padding:5px 10px;border-radius:12px;background:var(--fg);color:var(--bg);font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#momo .mb.on{opacity:1;transform:translateX(-50%) scale(1)}
+@media(prefers-reduced-motion:reduce){#momo{display:none}}
+</style>
+<script>
+(function(){
+if(SITE.momo===0||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+const SZ=92,SAY=["میو~ 🐾","مومو اینجاست!","گشنمه 🍣","نوازشم کن 🥺","میییو","بزن بریم قهوه 😼"];
+const el=document.createElement("div");el.id="momo";el.innerHTML='<img alt="Momo" draggable="false"><span class="mz">z z z</span><span class="mb"></span>';
+const im=el.firstChild,bub=el.querySelector(".mb");document.body.appendChild(el);
+const dark=()=>{const c=(getComputedStyle(document.body).backgroundColor.match(/\d+/g)||[255,255,255]).map(Number);return(c[0]*299+c[1]*587+c[2]*114)/1000<128};
+const src=p=>"images/momo/"+(dark()?"l":"d")+"-"+p+".webp";
+let x=-SZ,dir=1,pose="stand",mode="out",tgt=0,t0=0,until=0,tid=0,hop=0,said=0,stretch=0;
+const R=(a,b)=>a+Math.random()*(b-a);
+const navH=()=>{const n=document.querySelector("nav.bottom");return n&&getComputedStyle(n).display!=="none"?n.offsetHeight:0};
+function setPose(p){pose=p;im.src=src(p);el.classList.toggle("sl",p==="sleep")}
+function say(t,ms){bub.textContent=t;bub.classList.add("on");clearTimeout(say.t);say.t=setTimeout(()=>bub.classList.remove("on"),ms||1800)}
+function next(){
+  clearTimeout(tid);const now=performance.now();
+  if(mode==="sleep"){setPose("stand");stretch=now+500}
+  const r=Math.random();
+  if(r<.5||mode==="out"){mode="walk";setPose("stand");const W=innerWidth;let g=R(8,W-SZ-8);if(Math.abs(g-x)<60)g=g<W/2?W-SZ-12:12;tgt=g;dir=g>x?1:-1}
+  else if(r<.72){mode="idle";setPose("stand");until=now+R(3000,6000)}
+  else{mode="sleep";setPose("sleep");until=now+R(18000,38000)}
+}
+function show(){const o=!!document.querySelector(".modal.show,dialog[open],#pick,.gal-view.show");el.classList.toggle("hid",o)}
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const nh=navH();el.style.bottom=(nh?nh-4:6)+"px";
+  let bob=0,rot=0,sy=1,sx=1;const T=now/1000;
+  if(mode==="walk"){x+=dir*46*dt;const s=Math.abs(Math.sin(T*8));bob=-s*3;rot=Math.sin(T*8)*1.6;
+    if((dir>0&&x>=tgt)||(dir<0&&x<=tgt)){x=tgt;mode="idle";until=now+R(2500,5500)}}
+  else if(mode==="idle"){sy=1+Math.sin(T*2)*.012;if(now>until)next()}
+  else if(mode==="sleep"){sy=1+Math.sin(T*1.3)*.028;if(now>until)next()}
+  if(stretch>now){const k=(stretch-now)/500;sx=1+.12*Math.sin(k*Math.PI);sy*=1-.08*Math.sin(k*Math.PI)}
+  if(hop>now){const k=1-(hop-now)/450;bob-=Math.sin(k*Math.PI)*22}
+  el.style.transform="translate3d("+x+"px,"+bob+"px,0)";
+  im.style.transform="scaleX("+(dir>0?-sx:sx)+") scaleY("+sy+") rotate("+rot+"deg)";
+  requestAnimationFrame(tick)
+}
+im.addEventListener("click",e=>{e.stopPropagation();
+  if(mode==="sleep"){say("میو؟ 😾",1600);mode="idle";setPose("stand");until=performance.now()+3000;stretch=performance.now()+500}
+  else{say(SAY[Math.floor(Math.random()*SAY.length)]);if(mode==="walk"){mode="idle";until=performance.now()+2500}}
+  hop=performance.now()+450;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}
+});
+setInterval(show,600);
+setTimeout(()=>{["stand","sleep"].forEach(p=>{const i=new Image();i.src=src(p)});
+  const W=innerWidth;dir=Math.random()<.5?1:-1;x=dir>0?-SZ:W;setPose("stand");el.classList.add("on");
+  mode="walk";tgt=R(W*.25,W*.65-SZ/2);
+  setTimeout(()=>{if(!said){said=1;say("سلام! من مومو هستم 🐾",2600)}},4000);
+  last=performance.now();requestAnimationFrame(tick)},7000);
+})();
+</script>
 <script>
 (function(){
   var IW=912,IH=1169,KEY="arga_tpl",T=SITE.tb||{},BGDEF="images/table-bg.webp";
