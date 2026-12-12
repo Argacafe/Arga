@@ -461,6 +461,7 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       <label class="tg2"><span>Seesaw Tilt</span><input type="checkbox" id="swSeesaw"></label>
       <label class="tg2"><span>افکت مخفی (نگه داشتن دکمه‌ی قلب پایین)</span><input type="checkbox" id="swEgg"></label>
       <label class="tg2"><span>مومو: گربه‌ای که توی سایت راه می‌رود و می‌خوابد</span><input type="checkbox" id="swMomo"></label>
+      <label class="tg2"><span>دست محو پشت شیشه (وقتی مشتری برای اسکرول صفحه را لمس می‌کند)</span><input type="checkbox" id="swHand"></label>
       <details class="trd" id="diceBox"><summary>تاس جایگزین گالری (جایزه با جفت ۶)</summary>
       <label class="tg2"><span>نمایش تاس به‌جای دکمه‌ی گالری سایت</span><input type="checkbox" id="swDice"></label>
       <div id="diceOpts">
@@ -1272,9 +1273,10 @@ $("#swDg").addEventListener("change",e=>{if(e.target.checked&&!$("#dgWords").val
 })();
 
 const DDEF={intro:"گوشی را تکان بده تا تاس بیفتد! اگه هر دو ۶ بیاد، {p} مال توئه 🎁",lose:"{n} 🎲 مانده",winTitle:"برنده شدی! 🎉",winNote:"این پیام را به پیشخوان نشان بده",codeLbl:"کد",done:"برای امروز تمام شد؛ فردا دوباره بیا 🙂"};
-function fillDice(){$("#swMomo").checked=SITE.momo!==0;const d=SITE.dice||{},t=d.t||{};$("#swDice").checked=!!d.on;$("#dcSnd").checked=d.snd!==0;$("#dcPrize").value=d.prize||"";$("#dcN").value=d.n||300;$("#dcTries").value=d.tries||15;$("#dcNv").textContent=fa(d.n||300);$("#diceOpts").style.display=d.on?"":"none";document.querySelectorAll("[data-dt]").forEach(i=>i.value=t[i.dataset.dt]||DDEF[i.dataset.dt])}
+function fillDice(){$("#swHand").checked=SITE.hand!==0;$("#swMomo").checked=SITE.momo!==0;const d=SITE.dice||{},t=d.t||{};$("#swDice").checked=!!d.on;$("#dcSnd").checked=d.snd!==0;$("#dcPrize").value=d.prize||"";$("#dcN").value=d.n||300;$("#dcTries").value=d.tries||15;$("#dcNv").textContent=fa(d.n||300);$("#diceOpts").style.display=d.on?"":"none";document.querySelectorAll("[data-dt]").forEach(i=>i.value=t[i.dataset.dt]||DDEF[i.dataset.dt])}
 function dcSave(k,v){SITE.dice=SITE.dice||{on:0,n:300,prize:"",tries:15};SITE.dice[k]=v;bar()}
 $("#swMomo").onchange=e=>{SITE.momo=e.target.checked?1:0;bar()};
+$("#swHand").onchange=e=>{SITE.hand=e.target.checked?1:0;bar()};
 $("#swDice").onchange=e=>{dcSave("on",e.target.checked?1:0);$("#diceOpts").style.display=e.target.checked?"":"none"};
 $("#dcSnd").onchange=e=>dcSave("snd",e.target.checked?1:0);
 $("#dcPrize").oninput=e=>dcSave("prize",e.target.value.trim());
@@ -1675,6 +1677,6 @@ if(TOKEN)load().catch(e=>{
 else showLogin();
 </script>
 <script src="qr.js"></script>
-<script src="admin-pro.js?v=16"></script>
+<script src="admin-pro.js?v=17"></script>
 </body>
 </html>
