@@ -1332,7 +1332,7 @@ $("#btnShare").onclick=async()=>{
     window.addEventListener("message",gm);
     const close=()=>{LY.remove();document.documentElement.style.overflow="";document.removeEventListener("keydown",esc);window.removeEventListener("message",gm)};
     LY.querySelectorAll(".dg-x,.dg-xc").forEach(b=>b.onclick=close);LY.onclick=e=>{if(e.target===LY&&LY.classList.contains("lg"))close()};document.addEventListener("keydown",esc)};
-  const wM=SITE.mir!==0,wS=SITE.sud!==0,wN=SITE.nf!==0&&!!SITE.nfApi,wD=SITE.dg!==0&&/^https:\/\//.test(DG_URL),wR=SITE.rl!==0;if(!wM&&!wS&&!wN&&!wD&&!wR)btn.style.display="none";
+  const wM=SITE.mir!==0,wS=SITE.sud!==0,wN=SITE.nf!==0&&!!SITE.nfApi,wD=SITE.dg!==0&&/^https:\/\//.test(DG_URL),wR=SITE.rl===1;if(!wM&&!wS&&!wN&&!wD&&!wR)btn.style.display="none";
   const OPT=[];if(wM)OPT.push(["m","🪞 Mirror"]);if(wS)OPT.push(["s","🔢 Sudoku"]);if(wN)OPT.push(["n","📝 اسم و شهرت"]);if(wD)OPT.push(["d","🎨 Draw & Guess"]);if(wR)OPT.push(["g","🚦 Arga Run"]);OPT.push(["l","🌙 Anyone There?"]);{const ORD=(Array.isArray(SITE.ord)?SITE.ord:[]).concat(["n","d","l","m","s","g"]);OPT.sort((x,y)=>ORD.indexOf(x[0])-ORD.indexOf(y[0]))}
   const run=k=>k==="m"?mf():k==="s"?openSudoku():k==="d"?openDrawGuess():k==="g"?window.openRedLight():k==="l"?window.open("https://www.isanyonethere.life","_blank","noopener"):window.openNameFamily&&window.openNameFamily();
   btn.onclick=()=>{if(OPT.length===1){run(OPT[0][0]);return}if(document.getElementById("pick")){closeP();return}
@@ -1983,13 +1983,18 @@ arm();
 </style>
 <script>
 (function(){
-if(SITE.rl===0)return;
+if(SITE.rl!==1)return;
 const COL=["#ff5a4a","#ffa23a","#3aa0ff","#b06bff","#2fd6a0","#ffd23a"],RN=["latte","mocha","iced","shake","mojito","tropical"];
 let AC=null;const au=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}return AC};
 let mute=false;
 function tone(f,d,type,v,at,fe){if(mute||!AC)return;try{const t=AC.currentTime+(at||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(fe)o.frequency.exponentialRampToValueAtTime(fe,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.07,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function noise(d,v,fq){if(mute||!AC)return;try{const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=fq||1200;const g=AC.createGain();g.gain.value=v||.15;s.connect(f);f.connect(g);g.connect(AC.destination);s.start()}catch(e){}}
 const SND={tick(i){tone([523,587,659,784,880][i%5],.28,"triangle",.045)},wake(){tone(110,.5,"sawtooth",.07,0,70);tone(880,.14,"square",.05);tone(660,.18,"square",.05,.14);noise(.3,.12,700)},out(){noise(.3,.22,500);tone(320,.3,"sawtooth",.06,0,70)},fin(){[523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.07,i*.07))},win(){[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,.3,"triangle",.08,i*.11))},lose(){[392,349,311,262].forEach((f,i)=>tone(f,.35,"sawtooth",.05,i*.18))},click(){tone(700,.05,"square",.03)},start(){[392,523,659].forEach((f,i)=>tone(f,.18,"triangle",.07,i*.1))}};
+const CS=SITE.rlSnd||{};let bgm=null;
+["start","wake","out","fin","win","lose"].forEach(k=>{const o=SND[k];SND[k]=function(a){if(CS[k]){if(!mute)try{const x=new Audio(CS[k]);x.volume=.9;x.play().catch(()=>{})}catch(e){}return}o(a)}});
+{const o=SND.tick;SND.tick=function(i){if(CS.bgm)return;o(i)}}
+function bgmOn(){if(!CS.bgm)return;try{if(!bgm){bgm=new Audio(CS.bgm);bgm.loop=true;bgm.volume=.55}if(!mute)bgm.play().catch(()=>{})}catch(e){}}
+function bgmOff(){try{bgm&&(bgm.pause(),bgm.currentTime=0)}catch(e){}}
 const EYES='<svg viewBox="0 0 100 100"><g class="e sl"><path d="M24 47q9 8 18 0M58 47q9 8 18 0" fill="none" stroke="#120a05" stroke-width="3.6" stroke-linecap="round"/></g><g class="e an"><path d="M20 33L45 46M80 33L55 46" stroke="#1a0604" stroke-width="5.5" stroke-linecap="round"/><path d="M23 50q11-9 22 0q-11 7-22 0zM55 50q11-9 22 0q-11 7-22 0z" fill="#ff1f10"/><path d="M34 50l2-1M66 50l2-1" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M30 70l5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5" fill="none" stroke="#ff6b5a" stroke-width="2.4" stroke-linejoin="round" opacity=".85"/></g></svg>';
 const ICO_GO='<svg viewBox="0 0 48 48"><path d="M24 40V10M11 22l13-13 13 13"/></svg>',ICO_ST='<svg viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" rx="6"/></svg>';
 window.openRedLight=function(){
@@ -2000,7 +2005,7 @@ window.openRedLight=function(){
   let FH=0,FW=0,cups=[],phase="idle",raf=0,last=0,mood="sleep",until=0,watchAt=0,tickAt=0,tickN=0,elapsed=0,TOTAL=48,lanes=[],stream=null,facing="environment",mode=1,winner=-1;
   const stopCam=()=>{try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;VID.srcObject=null;VID.style.display="none"};
   async function startCam(){stopCam();try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:720},height:{ideal:1280}},audio:false});VID.srcObject=stream;VID.style.display="block";VID.style.transform=facing==="user"?"scaleX(-1)":"none";await VID.play().catch(()=>{})}catch(e){stopCam()}}
-  const cleanup=()=>{cancelAnimationFrame(raf);stopCam();ov.remove();document.documentElement.style.overflow="";removeEventListener("keydown",kd);removeEventListener("keyup",ku)};
+  const cleanup=()=>{bgmOff();cancelAnimationFrame(raf);stopCam();ov.remove();document.documentElement.style.overflow="";removeEventListener("keydown",kd);removeEventListener("keyup",ku)};
   const R=(a,b)=>a+Math.random()*(b-a);
   const NC=()=>mode===2?2:6;
   function layout(){FH=F.clientHeight;FW=F.clientWidth;lanes=[];F.querySelectorAll(".rl-l").forEach(e=>e.remove());const n=NC();for(let i=0;i<n;i++){const x=(i+.5)/n*FW;lanes.push(x);if(i){const l=document.createElement("div");l.className="rl-l";l.style.left=(i/n*FW)+"px";F.appendChild(l)}}}
@@ -2048,7 +2053,7 @@ window.openRedLight=function(){
     c.querySelector("[data-p]").onclick=()=>{au();SND.click();c.remove();begin()};
     c.querySelector("[data-s]").onclick=()=>{au();SND.click();mode=mode===2?1:2;c.remove();begin()}}
   function result(){
-    CTL.querySelectorAll(".rl-b").forEach(b=>b.classList.remove("on"));setGo(false);
+    bgmOff();CTL.querySelectorAll(".rl-b").forEach(b=>b.classList.remove("on"));setGo(false);
     const img=c=>'<img alt="" src="images/rl/'+RN[c.k]+'.webp" class="@">';
     if(mode===2){
       const row=cups.map((c,i)=>'<span class="rl-w'+(c.win?' w':'')+'">'+img(c).replace("@",c.win?"on":"")+'</span>').join("");
@@ -2064,7 +2069,7 @@ window.openRedLight=function(){
     else{CTL.className="rl-ctl";CTL.innerHTML='<button class="rl-b rl-st" data-st aria-label="stop">'+ICO_ST+'</button><button class="rl-b rl-go" data-go aria-label="go">'+ICO_GO+'</button>';
       const BG=CTL.querySelector("[data-go]");BG.addEventListener("pointerdown",e=>{e.preventDefault();au();setGo(true)});["pointerup","pointercancel","pointerleave"].forEach(ev=>BG.addEventListener(ev,()=>setGo(false)));
       CTL.querySelector("[data-st]").addEventListener("pointerdown",e=>{e.preventDefault();setGo(false)})}}
-  function begin(){phase="idle";setCtl();build();elapsed=0;TB.style.transform="";TB.style.background="";SND.start();phase="play";tickN=0;tickAt=0;setMood("sleep",performance.now());until=performance.now()+R(2600,3600)}
+  function begin(){phase="idle";setCtl();build();elapsed=0;TB.style.transform="";TB.style.background="";SND.start();bgmOn();phase="play";tickN=0;tickAt=0;setMood("sleep",performance.now());until=performance.now()+R(2600,3600)}
   const keys={};
   function kd(e){if(e.repeat)return;
     if(mode===2){if(e.code==="KeyA"){setGo(true,0)}else if(e.code==="KeyL"){setGo(true,1)}}
@@ -2072,7 +2077,7 @@ window.openRedLight=function(){
     if(e.code==="Escape")cleanup()}
   function ku(e){if(mode===2){if(e.code==="KeyA")setGo(false,0);else if(e.code==="KeyL")setGo(false,1)}else if(e.code==="Space"||e.code==="ArrowUp")setGo(false)}
   addEventListener("keydown",kd);addEventListener("keyup",ku);
-  ov.querySelector("[data-x]").onclick=cleanup;ov.querySelector("[data-m]").onclick=e=>{mute=!mute;e.currentTarget.textContent=mute?"🔇":"🔊"};
+  ov.querySelector("[data-x]").onclick=cleanup;ov.querySelector("[data-m]").onclick=e=>{mute=!mute;e.currentTarget.textContent=mute?"🔇":"🔊";if(mute)try{bgm&&bgm.pause()}catch(x){}else if(phase==="play")bgmOn()};
   ov.querySelector("[data-cam]").onclick=()=>{facing=facing==="user"?"environment":"user";if(stream)startCam()};
   setCtl();build();last=performance.now();raf=requestAnimationFrame(step);
   chooser();

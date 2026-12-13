@@ -334,6 +334,7 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
 .setq{display:block;width:100%;box-sizing:border-box;margin:0 0 12px}
 .qb{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid #bbb;background:#fff;color:#666;font:12px/1 inherit;padding:0;margin:0 6px;cursor:pointer;vertical-align:middle}.qb.on{background:#444;color:#fff;border-color:#444}
 .dg{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:4px 8px;color:#999;font-size:20px;line-height:1;flex:none}.dg:active{cursor:grabbing}.dragging{opacity:.35}.dr-b{box-shadow:0 -3px 0 #c9892b}.dr-a{box-shadow:0 3px 0 #c9892b}
+.rlrow{display:flex;align-items:center;gap:6px;margin:0 0 8px}.rlrow span{flex:1;font-size:13px}.rlrow button{padding:6px 10px;border-radius:10px;border:1px solid #ccc;background:#fff;font:inherit;font-size:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -462,7 +463,6 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       <label class="tg2"><span>افکت مخفی (نگه داشتن دکمه‌ی قلب پایین)</span><input type="checkbox" id="swEgg"></label>
       <label class="tg2"><span>مومو (در حال ساخت...)</span><input type="checkbox" id="swMomo"></label>
       <label class="tg2"><span>دست محو (در حال ساخت...)</span><input type="checkbox" id="swHand"></label>
-      <label class="tg2"><span>🚦 Arga Run</span><input type="checkbox" id="swRL"></label>
       <label class="tg2"><span>اسکرین‌سیور زلزله (وقتی کسی دست نمی‌زند، همه‌ی سایت می‌ریزد)</span><input type="checkbox" id="swQuake"></label>
       <div id="quakeOpts" style="display:flex;align-items:center;gap:8px;margin:0 0 12px"><span class="mut" style="flex:1">بعد از چند ثانیه بی‌حرکتی بریزد؟</span><input id="qkSec" type="number" inputmode="numeric" min="8" max="900" style="width:90px"></div>
       <details class="trd" id="diceBox"><summary>تاس جایگزین گالری (جایزه با جفت ۶)</summary>
@@ -484,6 +484,12 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       <div class="lbl">پیام وقتی پرتاب‌های امروز تمام شد</div><input data-dt="done" style="margin:0 0 8px">
       <p class="mut" style="margin:0;font-size:12px">برنده یک کد و ساعت می‌بیند که باید به پیشخوان نشان بدهد. چون بازی داخل مرورگر مشتری اجرا می‌شود، همیشه کد و ساعت را هنگام تحویل هدیه چک کن (هر نفر در روز فقط یک‌بار می‌تواند ببرد).</p>
       </div></details>
+      <details class="trd"><summary>🚦 Arga Run</summary>
+      <label class="tg2"><span>فعال بودن بازی در منوی بازی‌ها</span><input type="checkbox" id="swRL"></label>
+      <div class="lbl" style="margin-top:6px">صداهای بازی (برای هر دو حالت تک‌نفره و دو نفره)</div>
+      <p class="mut" style="margin:0 0 8px;font-size:12px">فایل صوتی (mp3، ogg، wav یا m4a، حداکثر حدود ۱٫۵ مگابایت). هر جا فایل نگذاری، همان صدای ساخته‌شده‌ی خود بازی پخش می‌شود. با گذاشتن موسیقی پس‌زمینه، آهنگ خواب مومو خاموش می‌شود.</p>
+      <div id="rlSnd"></div><input type="file" id="rlFile" accept="audio/*" class="hide">
+      </details>
       <details class="trd"><summary>شکل و ترتیب دکمه‌ی تاس</summary>
       <div class="lbl" style="margin-top:6px">شکل دکمه‌ی کنار «رزرو»</div>
       <div id="icPick" style="display:flex;gap:8px;margin:0 0 12px">
@@ -1276,12 +1282,23 @@ $("#swDg").addEventListener("change",e=>{if(e.target.checked&&!$("#dgWords").val
 })();
 
 const DDEF={intro:"گوشی را تکان بده تا تاس بیفتد! اگه هر دو ۶ بیاد، {p} مال توئه 🎁",lose:"{n} 🎲 مانده",winTitle:"برنده شدی! 🎉",winNote:"این پیام را به پیشخوان نشان بده",codeLbl:"کد",done:"برای امروز تمام شد؛ فردا دوباره بیا 🙂"};
-function fillDice(){$("#swRL").checked=SITE.rl!==0;{const q=SITE.quake||{};$("#swQuake").checked=q.on!==0;$("#qkSec").value=q.sec||45;$("#quakeOpts").style.display=q.on!==0?"flex":"none"}$("#swHand").checked=SITE.hand!==0;$("#swMomo").checked=SITE.momo!==0;const d=SITE.dice||{},t=d.t||{};$("#swDice").checked=!!d.on;$("#dcSnd").checked=d.snd!==0;$("#dcPrize").value=d.prize||"";$("#dcN").value=d.n||300;$("#dcTries").value=d.tries||15;$("#dcNv").textContent=fa(d.n||300);$("#diceOpts").style.display=d.on?"":"none";document.querySelectorAll("[data-dt]").forEach(i=>i.value=t[i.dataset.dt]||DDEF[i.dataset.dt])}
+function fillDice(){$("#swRL").checked=SITE.rl===1;renderRlSnd();{const q=SITE.quake||{};$("#swQuake").checked=q.on!==0;$("#qkSec").value=q.sec||45;$("#quakeOpts").style.display=q.on!==0?"flex":"none"}$("#swHand").checked=SITE.hand!==0;$("#swMomo").checked=SITE.momo!==0;const d=SITE.dice||{},t=d.t||{};$("#swDice").checked=!!d.on;$("#dcSnd").checked=d.snd!==0;$("#dcPrize").value=d.prize||"";$("#dcN").value=d.n||300;$("#dcTries").value=d.tries||15;$("#dcNv").textContent=fa(d.n||300);$("#diceOpts").style.display=d.on?"":"none";document.querySelectorAll("[data-dt]").forEach(i=>i.value=t[i.dataset.dt]||DDEF[i.dataset.dt])}
 function dcSave(k,v){SITE.dice=SITE.dice||{on:0,n:300,prize:"",tries:15};SITE.dice[k]=v;bar()}
 $("#swMomo").onchange=e=>{SITE.momo=e.target.checked?1:0;bar()};
 $("#swHand").onchange=e=>{SITE.hand=e.target.checked?1:0;bar()};
 $("#swQuake").onchange=e=>{SITE.quake=Object.assign({},SITE.quake,{on:e.target.checked?1:0});$("#quakeOpts").style.display=e.target.checked?"flex":"none";bar()};
 $("#qkSec").oninput=e=>{const v=Math.round(+enDigits(e.target.value));if(v>=8&&v<=900){SITE.quake=Object.assign({},SITE.quake,{sec:v});bar()}};
+const RLS=[["bgm","موسیقی پس‌زمینه (در طول بازی، تکرار می‌شود)"],["start","شروع بازی"],["wake","بیدار شدن مومو (چراغ قرمز)"],["out","حذف شدن یک آیتم"],["fin","رسیدن آیتم به خط پایان"],["win","برنده شدن"],["lose","باختن یا مساوی"]];
+let rlSlot=null,rlAud=null;
+function renderRlSnd(){const d=SITE.rlSnd||{};$("#rlSnd").innerHTML=RLS.map(r=>'<div class="rlrow"><span>'+r[1]+'</span>'+(d[r[0]]?'<button data-pl="'+r[0]+'">▶</button><button data-up="'+r[0]+'">تغییر</button><button data-rm="'+r[0]+'">✕</button>':'<button data-up="'+r[0]+'">بارگذاری</button>')+'</div>').join("")}
+$("#rlSnd").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.up){rlSlot=b.dataset.up;$("#rlFile").click()}
+  else if(b.dataset.pl){const p=(SITE.rlSnd||{})[b.dataset.pl];if(!p)return;try{rlAud&&rlAud.pause();rlAud=new Audio(src_(p));rlAud.play()}catch(x){}}
+  else if(b.dataset.rm){const d=Object.assign({},SITE.rlSnd);delete d[b.dataset.rm];SITE.rlSnd=d;bar();renderRlSnd()}});
+$("#rlFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f||!rlSlot)return;
+  if(f.size>1600000){toast("فایل بزرگ است (حداکثر حدود ۱٫۵ مگابایت)","err");return}
+  const ext=((f.name.match(/\.(mp3|ogg|wav|m4a|aac|webm)$/i)||[])[1]||(f.type.indexOf("mpeg")>-1?"mp3":f.type.indexOf("ogg")>-1?"ogg":f.type.indexOf("wav")>-1?"wav":"m4a")).toLowerCase();
+  const k=rlSlot,rd=new FileReader();rd.onload=()=>{const p="sounds/rl-"+k+"-"+Date.now().toString(36)+"."+ext;PENDING[p]=rd.result;SITE.rlSnd=Object.assign({},SITE.rlSnd,{[k]:p});bar();renderRlSnd()};rd.readAsDataURL(f)});
 $("#swRL").onchange=e=>{SITE.rl=e.target.checked?1:0;bar()};
 $("#swDice").onchange=e=>{dcSave("on",e.target.checked?1:0);$("#diceOpts").style.display=e.target.checked?"":"none"};
 $("#dcSnd").onchange=e=>dcSave("snd",e.target.checked?1:0);
@@ -1569,7 +1586,7 @@ $("#save").onclick=async()=>{
     const base=await gh("/git/commits/"+HEAD).then(r=>r.json());
     const out=buildOut();
     const used=new Set(GALLERY.concat(CATS.reduce((a,c)=>a.concat(c.items.map(i=>i.photo),c.story?[c.story.img]:[]),[])));
-    LOGOS.concat(MASKABLE).forEach(l=>used.add(l[0]));if(SITE.lockImg)used.add(SITE.lockImg);(SITE.lockLib||[]).forEach(x=>used.add(x));CATS.forEach(c=>c.items.forEach(i=>{if(i.lk)used.add(i.lk)}));if(SITE.tb&&SITE.tb.bg)used.add(SITE.tb.bg);
+    LOGOS.concat(MASKABLE).forEach(l=>used.add(l[0]));Object.values(SITE.rlSnd||{}).forEach(x=>used.add(x));if(SITE.lockImg)used.add(SITE.lockImg);Object.values(SITE.rlSnd||{}).forEach(x=>used.add(x));(SITE.lockLib||[]).forEach(x=>used.add(x));CATS.forEach(c=>c.items.forEach(i=>{if(i.lk)used.add(i.lk)}));if(SITE.tb&&SITE.tb.bg)used.add(SITE.tb.bg);
     const tree=[];
     for(const p of Object.keys(PENDING)){
       if(!used.has(p))continue;
@@ -1683,6 +1700,6 @@ if(TOKEN)load().catch(e=>{
 else showLogin();
 </script>
 <script src="qr.js"></script>
-<script src="admin-pro.js?v=21"></script>
+<script src="admin-pro.js?v=22"></script>
 </body>
 </html>
