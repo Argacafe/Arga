@@ -2003,8 +2003,9 @@ window.openRedLight=function(){
   document.body.appendChild(ov);
   const F=ov.querySelector(".rl-f"),M=ov.querySelector(".rl-m"),LT=ov.querySelector(".rl-lt"),TB=ov.querySelector(".rl-t i"),CTL=ov.querySelector(".rl-ctl"),VID=ov.querySelector(".rl-v");
   let FH=0,FW=0,cups=[],phase="idle",raf=0,last=0,mood="sleep",until=0,watchAt=0,tickAt=0,tickN=0,elapsed=0,TOTAL=48,lanes=[],stream=null,facing="environment",mode=1,winner=-1;
+  const WP=SITE.rlBg||"";if(WP){F.style.background="#111 url(\""+WP+"\") center/cover no-repeat";ov.querySelector("[data-cam]").style.display="none"}
   const stopCam=()=>{try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}stream=null;VID.srcObject=null;VID.style.display="none"};
-  async function startCam(){stopCam();try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:720},height:{ideal:1280}},audio:false});VID.srcObject=stream;VID.style.display="block";VID.style.transform=facing==="user"?"scaleX(-1)":"none";await VID.play().catch(()=>{})}catch(e){stopCam()}}
+  async function startCam(){stopCam();if(WP)return;try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:720},height:{ideal:1280}},audio:false});VID.srcObject=stream;VID.style.display="block";VID.style.transform=facing==="user"?"scaleX(-1)":"none";await VID.play().catch(()=>{})}catch(e){stopCam()}}
   const cleanup=()=>{bgmOff();cancelAnimationFrame(raf);stopCam();ov.remove();document.documentElement.style.overflow="";removeEventListener("keydown",kd);removeEventListener("keyup",ku)};
   const R=(a,b)=>a+Math.random()*(b-a);
   const NC=()=>mode===2?2:6;

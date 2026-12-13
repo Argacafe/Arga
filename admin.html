@@ -488,6 +488,9 @@ dialog::backdrop{background:rgba(3,18,11,.55)}
       <label class="tg2"><span>فعال بودن بازی در منوی بازی‌ها</span><input type="checkbox" id="swRL"></label>
       <div class="lbl" style="margin-top:6px">صداهای بازی (برای هر دو حالت تک‌نفره و دو نفره)</div>
       <p class="mut" style="margin:0 0 8px;font-size:12px">فایل صوتی (mp3، ogg، wav یا m4a، حداکثر حدود ۱٫۵ مگابایت). هر جا فایل نگذاری، همان صدای ساخته‌شده‌ی خود بازی پخش می‌شود. با گذاشتن موسیقی پس‌زمینه، آهنگ خواب مومو خاموش می‌شود.</p>
+      <div class="lbl">والپیپر پس‌زمینه‌ی بازی</div>
+      <p class="mut" style="margin:0 0 8px;font-size:12px">اگر تصویر بگذاری به‌جای دوربین مشتری استفاده می‌شود؛ خالی باشد دوربین روشن می‌شود.</p>
+      <div class="rlrow"><span id="rlBgN"></span><button id="rlBgUp">بارگذاری</button><button id="rlBgRm">✕</button></div><input type="file" id="rlBgF" accept="image/*" class="hide">
       <div id="rlSnd"></div><input type="file" id="rlFile" accept="audio/*" class="hide">
       </details>
       <details class="trd"><summary>شکل و ترتیب دکمه‌ی تاس</summary>
@@ -1282,7 +1285,7 @@ $("#swDg").addEventListener("change",e=>{if(e.target.checked&&!$("#dgWords").val
 })();
 
 const DDEF={intro:"گوشی را تکان بده تا تاس بیفتد! اگه هر دو ۶ بیاد، {p} مال توئه 🎁",lose:"{n} 🎲 مانده",winTitle:"برنده شدی! 🎉",winNote:"این پیام را به پیشخوان نشان بده",codeLbl:"کد",done:"برای امروز تمام شد؛ فردا دوباره بیا 🙂"};
-function fillDice(){$("#swRL").checked=SITE.rl===1;renderRlSnd();{const q=SITE.quake||{};$("#swQuake").checked=q.on!==0;$("#qkSec").value=q.sec||45;$("#quakeOpts").style.display=q.on!==0?"flex":"none"}$("#swHand").checked=SITE.hand!==0;$("#swMomo").checked=SITE.momo!==0;const d=SITE.dice||{},t=d.t||{};$("#swDice").checked=!!d.on;$("#dcSnd").checked=d.snd!==0;$("#dcPrize").value=d.prize||"";$("#dcN").value=d.n||300;$("#dcTries").value=d.tries||15;$("#dcNv").textContent=fa(d.n||300);$("#diceOpts").style.display=d.on?"":"none";document.querySelectorAll("[data-dt]").forEach(i=>i.value=t[i.dataset.dt]||DDEF[i.dataset.dt])}
+function fillDice(){$("#swRL").checked=SITE.rl===1;renderRlSnd();renderRlBg();{const q=SITE.quake||{};$("#swQuake").checked=q.on!==0;$("#qkSec").value=q.sec||45;$("#quakeOpts").style.display=q.on!==0?"flex":"none"}$("#swHand").checked=SITE.hand!==0;$("#swMomo").checked=SITE.momo!==0;const d=SITE.dice||{},t=d.t||{};$("#swDice").checked=!!d.on;$("#dcSnd").checked=d.snd!==0;$("#dcPrize").value=d.prize||"";$("#dcN").value=d.n||300;$("#dcTries").value=d.tries||15;$("#dcNv").textContent=fa(d.n||300);$("#diceOpts").style.display=d.on?"":"none";document.querySelectorAll("[data-dt]").forEach(i=>i.value=t[i.dataset.dt]||DDEF[i.dataset.dt])}
 function dcSave(k,v){SITE.dice=SITE.dice||{on:0,n:300,prize:"",tries:15};SITE.dice[k]=v;bar()}
 $("#swMomo").onchange=e=>{SITE.momo=e.target.checked?1:0;bar()};
 $("#swHand").onchange=e=>{SITE.hand=e.target.checked?1:0;bar()};
@@ -1299,6 +1302,10 @@ $("#rlFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.va
   if(f.size>1600000){toast("فایل بزرگ است (حداکثر حدود ۱٫۵ مگابایت)","err");return}
   const ext=((f.name.match(/\.(mp3|ogg|wav|m4a|aac|webm)$/i)||[])[1]||(f.type.indexOf("mpeg")>-1?"mp3":f.type.indexOf("ogg")>-1?"ogg":f.type.indexOf("wav")>-1?"wav":"m4a")).toLowerCase();
   const k=rlSlot,rd=new FileReader();rd.onload=()=>{const p="sounds/rl-"+k+"-"+Date.now().toString(36)+"."+ext;PENDING[p]=rd.result;SITE.rlSnd=Object.assign({},SITE.rlSnd,{[k]:p});bar();renderRlSnd()};rd.readAsDataURL(f)});
+function renderRlBg(){$("#rlBgN").textContent=SITE.rlBg?"✔ تصویر انتخاب شده":"بدون والپیپر (دوربین)";$("#rlBgRm").style.display=SITE.rlBg?"":"none"}
+$("#rlBgUp").onclick=()=>$("#rlBgF").click();
+$("#rlBgRm").onclick=()=>{delete SITE.rlBg;bar();renderRlBg()};
+$("#rlBgF").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const p="images/rl-bg-"+Date.now().toString(36)+".jpg";PENDING[p]=c.toDataURL("image/jpeg",.82);SITE.rlBg=p;bar();renderRlBg()};im.onerror=()=>toast("تصویر خوانده نشد","err");im.src=u});
 $("#swRL").onchange=e=>{SITE.rl=e.target.checked?1:0;bar()};
 $("#swDice").onchange=e=>{dcSave("on",e.target.checked?1:0);$("#diceOpts").style.display=e.target.checked?"":"none"};
 $("#dcSnd").onchange=e=>dcSave("snd",e.target.checked?1:0);
@@ -1586,7 +1593,7 @@ $("#save").onclick=async()=>{
     const base=await gh("/git/commits/"+HEAD).then(r=>r.json());
     const out=buildOut();
     const used=new Set(GALLERY.concat(CATS.reduce((a,c)=>a.concat(c.items.map(i=>i.photo),c.story?[c.story.img]:[]),[])));
-    LOGOS.concat(MASKABLE).forEach(l=>used.add(l[0]));Object.values(SITE.rlSnd||{}).forEach(x=>used.add(x));if(SITE.lockImg)used.add(SITE.lockImg);Object.values(SITE.rlSnd||{}).forEach(x=>used.add(x));(SITE.lockLib||[]).forEach(x=>used.add(x));CATS.forEach(c=>c.items.forEach(i=>{if(i.lk)used.add(i.lk)}));if(SITE.tb&&SITE.tb.bg)used.add(SITE.tb.bg);
+    LOGOS.concat(MASKABLE).forEach(l=>used.add(l[0]));Object.values(SITE.rlSnd||{}).forEach(x=>used.add(x));if(SITE.rlBg)used.add(SITE.rlBg);if(SITE.lockImg)used.add(SITE.lockImg);Object.values(SITE.rlSnd||{}).forEach(x=>used.add(x));(SITE.lockLib||[]).forEach(x=>used.add(x));CATS.forEach(c=>c.items.forEach(i=>{if(i.lk)used.add(i.lk)}));if(SITE.tb&&SITE.tb.bg)used.add(SITE.tb.bg);
     const tree=[];
     for(const p of Object.keys(PENDING)){
       if(!used.has(p))continue;
